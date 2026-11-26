@@ -6,10 +6,10 @@
 先按 `[[workflow:csp-knowledge-hub]]` 的四层入口读取根指令→当前阶段→`.csp/AGENTS.md` 路由→本任务的 PRD/PMS；不把 manifest/历史门禁或大日志全文装入上下文。先读清现状：
 1. 既有规划：`docs/strategy/STRATEGY.md` + `ROADMAP.md` 是否存在 → 决定首次/增量更新
 2. 已发布版本：`git tag --list 'v*'` → 基线，规划续编
-3. 07 复盘 findings：`.csp/review/REVIEW-FINDINGS-*.json`（open/deferred）→ 回流输入
+3. 07 复盘 + product-review findings：`.csp/review/REVIEW-FINDINGS-*.json`（open/deferred，前缀 `REV-F`/`PR-REV-F`）→ 回流输入
 4. 参考文件夹：`开源项目参考/`/`references/`/`竞品/` 等 → 若有，做竞品借鉴（Phase 4）
 
-输出"规划就绪卡"：既有规划（有/无）→ 已发布版本列表 → 07 回流 finding 数 → 参考项目 → 本次定位（首次/增量）。
+输出"规划就绪卡"：既有规划（有/无）→ 已发布版本列表 → 回流 finding 数（07+product-review）→ 参考项目 → 本次定位（首次/增量）。
 
 ### Phase 2：项目现状评估（非首次规划强制前置）
 
@@ -47,7 +47,7 @@
 
 - **反馈分类**：按情感（正面/中性/负面/紧急负面）+ 主题聚类（如"登录困难""性能慢""功能缺失"）
 - **痛点排序**：严重度 = 频次 × 强度 × 商业影响（高流失/高客诉/阻断核心路径），输出 Top-N
-- **来自 07 复盘的回流 findings**：`.csp/review/REVIEW-FINDINGS-*.json` 中 open/deferred 项并入本阶段评估
+- **来自 07 复盘 / product-review 的回流 findings**：`.csp/review/REVIEW-FINDINGS-*.json` 中 open/deferred 项（`REV-F`/`PR-REV-F`）并入本阶段评估
 - **支持渠道信号**：客诉工单/在线客服高频问题（如有）→ 标来源
 
 #### A.4 体验与设计债审计

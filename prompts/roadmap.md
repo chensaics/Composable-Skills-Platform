@@ -38,7 +38,7 @@
 1. **既有规划**：`docs/strategy/STRATEGY.md` + `ROADMAP.md` 是否存在 → 决定首次/更新。
 2. **知识中枢**：`.csp/AGENTS.md` + `.csp/manifest.json`（若已建）→ 既有产物索引。
 3. **已发布版本**：`.csp/milestones/` + `git tag --list 'v*'` → 已发版本基线，规划续编。
-4. **07 复盘 findings**：`.csp/review/REVIEW-FINDINGS-*.json`（status=open/deferred）→ 回流为下一版本主题输入。
+4. **07 复盘 + product-review findings**：`.csp/review/REVIEW-FINDINGS-*.json`（status=open/deferred，前缀 `REV-F`/`PR-REV-F`）→ 回流为下一版本主题输入。
 5. **项目级 docs**：`README.md`/`CLAUDE.md`/`docs/ARCHITECTURE.md` → 产品定位/架构现状。
 6. **lifecycle-state**：`.csp/lifecycle-state.json` → 当前迭代到哪步，规划与在跑版本对齐。
 7. **参考/竞品文件夹**：扫 `开源项目参考/`、`references/`、`竞品/`、`vendor/`、`inspire/` 等（项目特征命名）→ 若有，列参考项目，Phase 4 提炼借鉴输入。

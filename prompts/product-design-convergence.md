@@ -61,7 +61,7 @@
 - `docs/strategy/ROADMAP.md`（版本-主题表 + 功能清单）
 - `docs/FEATURES.md`（既有功能 + 计划功能）
 - `.csp/product-spec/`（PMS 模块边界）
-- 若有审计 findings：`AUDIT-F` / `UI-F` / `CRITIC-F` / `GAP-F`
+- 若有审计 findings：`AUDIT-F` / `UI-F` / `CRITIC-F` / `GAP-F` / `PR-REV-F`
 - 域名词典：`DOMAIN-THESAURUS.md`（如有）
 - **自动化门禁报告**：`.csp/convergence/GATE-REPORT-{date}.json`（由 `scripts/validate_gates.py` 产出，见 `automation-validation.md`）
 

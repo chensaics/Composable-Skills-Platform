@@ -121,7 +121,7 @@ done
 
 **强制输出**：
 ```
-📋 既有 findings 基线: AUDIT-F N 条 | UI-F N 条 | CRITIC-F N 条 | GAP-F N 条 | REV-F N 条
+📋 既有 findings 基线: AUDIT-F N 条 | UI-F N 条 | CRITIC-F N 条 | GAP-F N 条 | REV-F N 条 | PR-REV-F N 条
    → Step 1–5 审查时：已有登记的不重复报，只报状态变化
 ```
 

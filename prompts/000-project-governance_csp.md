@@ -416,6 +416,7 @@ Conventional Commits 格式（遵循 `[[pattern:csp-git-conventions]]` §3）：
 | **SQL 审查** | Development 05/06 | `.csp/verification/sql-review-{version}.md` 或既有记录 | 内部 |
 | **质量门控与发布** | Development 06（含 S6/S7/S8） | `.csp/artifacts/verify/evidence/` + `.csp/ship/`，发布元数据按项目配置 | 证据内部、Release 按项目策略 |
 | **复盘** | Development 07（S10 是别名） | `.csp/review/REVIEW-FINDINGS-*.json` | 内部 |
+| **产品审查** | Product Review R0–R8（`000-product-review_csp.md`） | `docs/analysis/product-review-{version}.md` + `.csp/review/REVIEW-FINDINGS-{version}-product.json`（`PR-REV-F-NN`） | 内部 |
 | **测试依据** | Testing TB | `docs/analysis/test-basis-{version}.md` | ✅ |
 | **用例设计** | Testing TD | `docs/analysis/test-cases-{feature}.md` + `traceability-{feature}.md` | ✅ |
 | **测试实施** | Testing TU/TI/TE | 项目既有测试根（可与 package 同层或紧邻源码） | 代码依项目策略 |

@@ -94,7 +94,7 @@
 ## 三、一致性约定（数量关系与 ID 纪律）
 
 - **数量关系**：PRD `feature_count`（模块/域级）≈ decomposition 域数 ≤ decomposition 原子 Feature 数 == Spec 数（1:1 硬门控）；每份 P0/P1 Spec ≥1 Task。
-- **Finding ID 前缀（防冲突）**：audit=`AUDIT-F-NN`、feature-gap=`GAP-F-NN`、07 review=`REV-F-NN`、03 TDD 评审=`TDD-REV-F-NN`、01 PRD 评审=`PRD-REV-F-NN`、critic=`CRITIC-F-NN`、ui-review=`UI-F-NN`。不同来源不混编，追溯按前缀路由。
+- **Finding ID 前缀（防冲突）**：audit=`AUDIT-F-NN`、feature-gap=`GAP-F-NN`、07 review=`REV-F-NN`、03 TDD 评审=`TDD-REV-F-NN`、01 PRD 评审=`PRD-REV-F-NN`、critic=`CRITIC-F-NN`、ui-review=`UI-F-NN`、product-review=`PR-REV-F-NN`。不同来源不混编，追溯按前缀路由。
 - **单一事实源**：描述/触发词/元数据只在一处定义（如 SKILL.md `description:` frontmatter），其余全部派生；派生数据（registry/graph/triggers）**永远不手改**，改源后跑构建重建。
 - **导航/常量/元数据防多副本**：同域单一事实源（R3 元数据多副本是反模式）；API URL 集中常量管理，禁硬编码散落。
 

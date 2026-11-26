@@ -40,7 +40,7 @@
 0. **知识中枢**：`.csp/AGENTS.md`+`manifest.json`+`lifecycle-state.json`。
 1. **基线知识**：`.csp/product-spec/`(PMS 模块边界)、`.csp/code-spec/`(CMS 代码地图，ground 审计)、`.csp/test-spec/`(TMS 覆盖)、`.csp/traceability/COVERAGE-REPORT.md`(AC 缺口)、`.csp/code-understanding/`(模块依赖图，若已生成)。
 2. **roadmap**：`docs/strategy/ROADMAP.md`+`STRATEGY.md` → 已规划版本/主题，审计 bump 对齐。
-3. **07 复盘 findings**：`.csp/review/REVIEW-FINDINGS-*.json`（open/deferred）→ 避免重复报。
+3. **07 复盘 + product-review findings**：`.csp/review/REVIEW-FINDINGS-*.json`（open/deferred，前缀 `REV-F`/`PR-REV-F`）→ 避免重复报。
 4. **代码现状**：`git log`/`git status`/规模/`package.json`/技术栈。
 5. **项目级 docs**：`README`/`CLAUDE.md`/`docs/ARCHITECTURE.md`。
 6. **PRD 违规定义对齐（防口径漂移）**：若 PRD/PMS 定义了具体违例口径（如"routing 直穿 ORM 违规""print→logger 违规"），记录其**判定规则 + 检测范围**；与本次 audit/lint 工具的检测范围逐项对齐。**范围不一致 → 报 `口径漂移` finding**（列入缺口，不静默按自己口径报数；见 Phase 5 末「违规定义对账」）。
@@ -212,7 +212,7 @@
 
 每条 finding：`ID / 维度（A1 功能正确性 | A2 原则N | B 技术实现 | G 安全 | H 性能 | I 可观测性/文档）/ 问题 / 证据（file:line 或 交互描述）/ 影响 / 严重度（0–4 + 置信度）/ 优先级 P0–P3 / 建议（可执行）/ 回流阶段（01/03/05）/ 建议版本（vX.Y.Z）/ 快速修复（P0 标 true→直触发 04/05，不等下一轮 roadmap）`。
 
-**Finding ID 前缀规则（防冲突）**：audit 用 `AUDIT-F-NN`；07 review 用 `REV-F-NN`；03 TDD 评审用 `TDD-REV-F-NN`；01 PRD 评审用 `PRD-REV-F-NN`。不同来源 finding 不混编，追溯时按前缀路由。
+**Finding ID 前缀规则（防冲突）**：audit 用 `AUDIT-F-NN`；07 review 用 `REV-F-NN`；03 TDD 评审用 `TDD-REV-F-NN`；01 PRD 评审用 `PRD-REV-F-NN`；product-review 用 `PR-REV-F-NN`。不同来源 finding 不混编，追溯时按前缀路由。
 报告含：基本信息/执行摘要/审查范围/Findings 列表/严重度分布/修复优先级（vertical slice 四层）/下一步/附录（预扫描原始数据，标注 mode: heuristic-review）。
 > 详见 `templates/usability-test-report.md`（Mode A/B 通用）。
 
