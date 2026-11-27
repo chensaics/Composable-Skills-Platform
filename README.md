@@ -7,12 +7,12 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![npm](https://img.shields.io/npm/v/code-skills-package)](https://www.npmjs.com/package/code-skills-package)
 [![v0.12.0](https://img.shields.io/badge/version-0.12.0-green)](./CHANGELOG.md)
-[![Registry: 709](https://img.shields.io/badge/entries-709-orange)](./docs/reference/SKILL-INDEX.md)
+[![Registry: 711](https://img.shields.io/badge/entries-711-orange)](./docs/reference/SKILL-INDEX.md)
 [![Platforms: 22+](https://img.shields.io/badge/platforms-22+-brightgreen)](./docs/guides/INSTALL.md)
 
 **The AI capability operating system for one-person companies and independent builders.**
 
-709 entries · 397 Skills + 116 Agents + 153 Commands + 36 Workflows · 22+ platforms · 15+ languages
+711 entries · 399 Skills + 116 Agents + 153 Commands + 36 Workflows · 22+ platforms · 15+ languages
 
 [Quick Start](#quick-start) · [Architecture](#architecture) · [Docs](#documentation) · [中文文档](./README_zh.md)
 
@@ -26,7 +26,7 @@ CSP consolidates the essence of multiple open-source AI coding projects into a l
 
 <a href="https://maythyai.github.io/code-skills-package/"><img src="./assets/dashboard-overview.svg" alt="CSP skills dashboard overview — five layers and totals, auto-generated from the registry" width="640" /></a>
 
-**🔗 [Live Interactive Dashboard](https://maythyai.github.io/code-skills-package/)** — explore all 709 registry entries by layer, category, and triggers
+**🔗 [Live Interactive Dashboard](https://maythyai.github.io/code-skills-package/)** — explore all 711 registry entries by layer, category, and triggers
 
 </div>
 
@@ -95,7 +95,7 @@ Then give tasks normally — `"Do a code review"` loads `csp-code-review` + a la
 | [INSTALL.md](./docs/guides/INSTALL.md) / [UPDATE.md](./docs/guides/UPDATE.md) | Installation (22+ platforms) and update guide |
 | [ENGINEERING.md](./docs/guides/ENGINEERING.md) | Build pipeline, single source of truth, supply-chain safety |
 | [SKILL-AUTHORING.md](./docs/guides/SKILL-AUTHORING.md) / [SKILL-SPEC.md](./docs/reference/SKILL-SPEC.md) | Skill authoring best practices and SKILL.md specification |
-| [SKILL-INDEX.md](./docs/reference/SKILL-INDEX.md) | Index of all 709 registry entries |
+| [SKILL-INDEX.md](./docs/reference/SKILL-INDEX.md) | Index of all 711 registry entries |
 | [VERSIONING.md](./docs/reference/VERSIONING.md) | Version policy (X=arch, Y=feature, Z=fix) |
 | [FEATURES.md](./docs/reports/FEATURES.md) | Feature inventory (version × module × integration status) |
 | [examples/](./examples/README.md) | Five worked examples (review, security, build-fix, simplification, dashboard) |

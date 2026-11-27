@@ -134,7 +134,7 @@ Install to user home directory (`~/.xxx/skills/`), available to all projects:
 
 ## Skill Count
 
-- Total: 709 skills/entries (397 Skills + 116 Agents + 153 Commands + 36 Workflows + 7 tools)
+- Total: 711 skills/entries (399 Skills + 116 Agents + 153 Commands + 36 Workflows + 7 tools)
 - csp-router: 1
 - csp-meta: 32
 - csp-workflow: 212

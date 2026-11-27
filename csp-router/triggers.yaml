@@ -1939,7 +1939,7 @@ trigger_index:
 #     skills: [csp-update-codemaps] # FIXED: all skill references invalid, commented out
 #     skills: [csp-update-docs] # FIXED: all skill references invalid, commented out
   "user":
-    skills: [ csp-user-story-decomposition, csp-user-feedback-analysis, csp-user-system-design]
+    skills: [csp-user-story-decomposition, csp-user-feedback-analysis, csp-user-system-design, csp-user-flow]
     weight: 40
 #     skills: [csp-user-profiler] # FIXED: all skill references invalid, commented out
 #     skills: [csp-user-profiler] # FIXED: all skill references invalid, commented out
@@ -2756,7 +2756,7 @@ trigger_index:
     skills: [csp-code-understanding]
     weight: 40
   "design":
-    skills: [csp-design-hub, csp-design-system-capture, csp-design-to-workflow-bridge]
+    skills: [csp-design-hub, csp-design-system-capture, csp-design-to-workflow-bridge, csp-design-concepts]
     weight: 40
   "design hub":
     skills: [csp-design-hub]
@@ -4136,6 +4136,35 @@ trigger_index:
     weight: 40
   "social-intel":
     skills: [csp-social-intel]
+    weight: 40
+
+  # ─── auto-generated triggers (generate-triggers.mjs) ───
+  "design concepts":
+    skills: [csp-design-concepts]
+    weight: 40
+  "design concepts 设计":
+    skills: [csp-design-concepts]
+    weight: 40
+  "design-concepts":
+    skills: [csp-design-concepts]
+    weight: 40
+  "fix design concepts":
+    skills: [csp-design-concepts]
+    weight: 40
+  "fix user flow":
+    skills: [csp-user-flow]
+    weight: 40
+  "review design concepts":
+    skills: [csp-design-concepts]
+    weight: 40
+  "review user flow":
+    skills: [csp-user-flow]
+    weight: 40
+  "user flow":
+    skills: [csp-user-flow]
+    weight: 40
+  "user-flow":
+    skills: [csp-user-flow]
     weight: 40
 stack_rules:
   python:

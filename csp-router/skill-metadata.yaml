@@ -4,7 +4,7 @@
 # Regenerate: node scripts/build-skill-metadata.mjs
 
 version: 2.0
-generated_at: 2026-11-24T03:17:55.744Z
+generated_at: 2026-11-27T02:55:09.447Z
 skills:
   csp-prompt-builder:
     phase: build
@@ -1516,6 +1516,25 @@ skills:
       - Bash
       - Glob
       - Grep
+  csp-design-concepts:
+    phase: plan
+    domain: patterns
+    role: specialist
+    scope: design
+    tools:
+      - Read
+      - Write
+      - Edit
+      - Glob
+      - Grep
+    related_skills:
+      - csp-brainstorming
+      - csp-board
+      - csp-user-flow
+      - csp-html-prototype
+      - csp-frontend-design
+    anti_rationalizations:
+      - "excuse: "三个方案颜色/卡片风格不一样，够发散了"
   csp-design-system-capture:
     phase: review
     domain: patterns
@@ -2042,7 +2061,12 @@ skills:
       - Edit
       - Glob
       - Grep
-    related_skills: []
+    related_skills:
+      - csp-user-flow
+      - csp-design-concepts
+      - csp-check
+      - csp-edge
+      - csp-flow-mobile
   csp-i18n-frameworks:
     phase: build
     domain: patterns
@@ -3503,6 +3527,23 @@ skills:
       - Bash
       - Glob
       - Grep
+  csp-user-flow:
+    phase: plan
+    domain: patterns
+    role: specialist
+    scope: design
+    tools:
+      - Read
+      - Write
+      - Edit
+      - Glob
+      - Grep
+    related_skills:
+      - csp-journey
+      - csp-flow-web
+      - csp-flow-mobile
+      - csp-html-prototype
+      - csp-edge
   csp-user-system-design:
     phase: plan
     domain: architecture

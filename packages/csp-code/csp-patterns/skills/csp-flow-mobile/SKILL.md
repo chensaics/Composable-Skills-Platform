@@ -3,7 +3,7 @@ name: csp-flow-mobile
 description: >
   Mobile multi-screen flow and page design (H5 / React Native App). Triggers when designing mobile
   Use when working on design tasks related to flow-mobile.
-version: "1.0.0"
+version: "1.2.0"
 layer: 3
 category: design
 phase: build
@@ -308,6 +308,18 @@ Phase B 的组件映射声明表中须同步注明此 flow 的参照来源与差
 
 > 一次性生成所有选中 flow 的 IA 骨架，再统一确认。
 
+### 方向门与移动端硬规则
+
+**先方向后细化**：视觉方向未定时给 2-3 个**结构性不同**的方向（主屏形态/导航模型/签名交互不同，换色不算方向），各一句 tradeoff，**摆出来停下等用户选**；选定后一口气做完不再逐步确认。已有品牌/设计规范时优先复用，不另起方向。方向发散与收敛裁决的完整纪律见 `[[skill:csp-design-concepts]]`；App 范式与色彩收敛见 `references/app-paradigms.md`。
+
+**移动端硬规则（骨架与生成阶段逐条满足）**：
+- 触控目标 ≥44px；输入框字号 ≥16px（防 iOS 聚焦缩放）；底部安全区 34px；键盘弹起不遮挡主操作
+- TabBar 3-5 项（建议 ≤4），激活态不可仅靠颜色；每个手势必须有非手势替代（按钮/菜单）
+- 返回保留输入：跨屏返回已填内容不丢；错误不清空输入；多步流程回退不丢数据
+- 每屏一个主角一个主动作；弹层须有关闭/返回路径，焦点圈闭
+- 受众约束从一开始进入设计：适老化（可读/容错/清晰反馈）、儿童（年龄/理解能力/家长角色）
+- 小程序场景：375 宽 1px=2rpx；胶囊 87×32/距顶 48/距右 7；主包 ≤2MB；"画得出来就要做得出来"
+
 **输出所有 flow 的 IA 骨架**（按 Q3 选择顺序），每个 flow 格式如下：
 
 ```
@@ -439,6 +451,7 @@ Phase C 完成后执行验证（H5: `npm run dev` + `npx vite build`；RN: 清�
 - **D.1** DS Coverage Notes 汇总（Phase B 已逐 flow 输出，此处确认完整性）
 - **D.2** Anti-Pattern 检查（参照 scenario `Anti-Patterns` 节）
 - **D.3** 读取 `references/mobile-ui-review.md`，按 P1 → P2 → P3 扫描所有代码，P1 违反项输出修复代码，P3 以 ✅/⬜ 列出
+- **D.4** 点击路径实测（有浏览器工具时必做，路由 `[[skill:csp-playwright-ui-test]]`）：至少跑 进详情 / 关键操作 / tab或弹层切换 三条路径，console pageerror=0；返回后输入保留。无浏览器工具 → 显式声明"交互未实测"，不得以读码替代
 
 ### Handoff 提示（必输出）
 

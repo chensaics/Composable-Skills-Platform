@@ -10,7 +10,7 @@ L1  packages/csp-code/csp-meta      — methodology: brainstorming, TDD, debuggi
 L2  packages/csp-code/csp-workflow  — project lifecycle: plan → execute → verify → ship (212 entries)
 L3  packages/csp-code/csp-patterns  — language/framework patterns, reviewers, build-resolvers (406 entries)
 L4  packages/csp-code/csp-runtime   — autopilot, ralph, wiki, remember, self-improve (58 entries)
-Total: 709 entries across 5 layers (397 skills + 116 agents + 153 commands + 36 workflows + 7 tools; 2 deprecated, carry redirect targets)
+Total: 711 entries across 5 layers (399 skills + 116 agents + 153 commands + 36 workflows + 7 tools; 2 deprecated, carry redirect targets)
 ```
 
 ## Skill 内容规范（强制，所有新增/移植技能必须遵守）

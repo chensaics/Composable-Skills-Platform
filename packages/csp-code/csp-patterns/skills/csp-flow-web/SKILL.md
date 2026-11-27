@@ -3,7 +3,7 @@ name: csp-flow-web
 description: >
   Web multi-screen flow and page design. Triggers when designing web product flows, information
   Use when working on design tasks related to flow-web.
-version: "1.0.0"
+version: "1.1.0"
 layer: 3
 category: design
 phase: build
@@ -341,6 +341,15 @@ Review Mode：
 ## Step 3: ARCHITECT — IA 骨架设计
 
 > 基于 Q3 选择的 flow，**一次性输出全部 IA 骨架**，然后统一等待用户确认。**输出后必须停下来等用户确认，不可直接跳到 Q_tech。**
+
+### 用户流硬规则（骨架中的 Flow 描述逐条满足）
+
+- **One flow per user goal**：一个流程只服务一个用户目标；先画 happy path，再加决策分支与复杂度
+- **必须含错误路径与恢复**：失败条件 + 用户可执行的恢复动作；取消/返回出口显式标出
+- **每条连线标注触发动作**（箭头无标注 = 不合格）；分支决策条件写明；系统事件/异步过程标注
+- **每个状态有出口，无死胡同**；单图分支过多时拆分子流程
+- 概念/方案对比时差异必须是**行为级**（用户做的事不同）；仅视觉不同 = 同一方案，合并
+- 桌面主导航禁用汉堡菜单；导航激活态不可仅靠颜色区分；先设计导航再设计单屏
 
 ### Sitemap 边界声明
 

@@ -1,7 +1,7 @@
 ---
 name: csp-test
 description: "Usability testing & expert heuristic review for design validation. Mode A covers the full lifecycle with real users: Plan → Script → Conduct → Analyze. Mode B (Expert Heuristic Review) is a degradation mode when no real users are available — code review + Nielsen 10 heuristics."
-version: "2.0.0"
+version: "2.1.0"
 layer: 3
 category: design
 phase: verify
@@ -371,6 +371,12 @@ Test 的输出主要服务于 Edge / Flow / Brief / Metric / Retro：
 ### Step 2 — Script 任务剧本与主持人脚本
 
 #### 2.1 任务剧本（task_scenarios）
+
+**剧本硬规则**：
+- 任务措辞不得泄露 UI 路径（说"把通知频率改成每周"，不说"点右上角设置图标再点通知"）
+- 给动机不给指令；一任务一目标；成功标准是可观察行为而非主观感受
+- 先 pilot（1 人试跑修措辞）再正式招募
+- 可发现性验证（click-test）：测前定义点击目标区；首点成功率 >65% 才算好；定量结论需 20-50 人
 
 3-7 个任务，每个剧本必须包含：
 

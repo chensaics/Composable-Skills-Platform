@@ -1,7 +1,7 @@
 ---
 name: csp-frontend-design
 description: "Create distinctive, production-grade frontend interfaces with high design quality. Use when building web components, pages, artifacts, posters, or applications — websites, landing pages, dashboards, React components, HTML/CSS layouts, or styling any web UI."
-version: 0.1.0
+version: 0.3.0
 layer: 3
 category: patterns
 phase: plan
@@ -23,6 +23,10 @@ Before coding, understand the context and commit to a BOLD aesthetic direction:
 - **Tone**: Pick an extreme: brutally minimal, maximalist chaos, retro-futuristic, organic/natural, luxury/refined, playful/toy-like, editorial/magazine, brutalist/raw, art deco/geometric, soft/pastel, industrial/utilitarian, etc. There are so many flavors to choose from. Use these for inspiration but design one that is true to the aesthetic direction.
 - **Constraints**: Technical requirements (framework, performance, accessibility).
 - **Differentiation**: What makes this UNFORGETTABLE? What's the one thing someone will remember?
+
+**Existing-spec-first**: before inventing a direction, look for the project's DESIGN.md / design tokens / AGENTS.md / component library. An established spec wins over personal taste — reuse it and extend only where it is silent. When an established spec exists, the Originality gate, the template-face blacklist, and all novelty-seeking clauses below yield to the spec; do not use them to argue the spec is "too generic" and rework it. Style suggestions never prove task usability; structure and flow come first (route flow questions to `csp-flow-web` / `csp-flow-mobile`, grayscale structure questions to `csp-html-prototype` fidelity=low).
+
+**Originality gate**: after drafting the direction, ask "would this visual still work unchanged for a neighboring product/theme?" If yes, it is too generic — rework. Color swaps on the same composition are not a new direction.
 
 **CRITICAL**: Choose a clear conceptual direction and execute it with precision. Bold maximalism and refined minimalism both work - the key is intentionality, not intensity.
 
@@ -77,15 +81,26 @@ Implement every aesthetic through tokens, never scattered hard-coded values:
 - **Semantic naming**: `--bg`, `--surface`, `--text`, `--muted`, `--border`, `--accent`,
   `--danger` (or `primary`/`on-primary`/`canvas`/`ink`). Raw names (`--blue-500`) only inside
   a scale layer, mapped to semantic roles.
+- **State colors are semantic, not decorative**: success/warning/error tokens stay independent of the aesthetic accent; never encode state by hue alone (pair with icon/text).
 - **Light/dark pairs defined together**: every color token gets both modes in one place; no
   theme-scattered hex values.
 - **Full state coverage per token**: hover / focus / active / disabled for every interactive token.
 - **One focus ring**: a single, consistent `--focus-ring` token across all interactive elements.
 - **Scales, not guesses**: spacing on a 4px base; 2–3 radius steps (unless Neo-Brutalism);
   type scale at 1.25 or 1.333 ratio; contrast ≥ 4.5:1 body text, ≥ 3:1 large text.
+- **Dual-theme token architecture**: define all tokens in `:root`; inside `prefers-color-scheme`
+  only reassign token values (never raw properties); a `data-theme` attribute overrides the media
+  query in both directions. Light/dark stay in one place.
+- **Self-contained fonts**: no Google Fonts CDN in artifacts; embed via `@font-face` data URI.
+  Line length ≤ 65 characters; spacing via `gap`, not scattered margins; wide content gets its own
+  `overflow-x: auto` container; numeric columns use `tabular-nums`.
+- **Design plan before code**: 4–6 named hex values + ≥2 font roles + one-sentence layout claim,
+  written down before implementation.
 - **Verify by rendering**: theme tokens only count when they hold up in both modes and all states.
 
 NEVER use generic AI-generated aesthetics like overused font families (Inter, Roboto, Arial, system fonts), cliched color schemes (particularly purple gradients on white backgrounds), predictable layouts and component patterns, and cookie-cutter design that lacks context-specific character.
+
+**AI template-face blacklist** (instant rework if present): beige #F4F1EA + serif + terracotta; near-black + single neon green/vermilion accent; purple-blue gradient hero; "safe" Inter/Space Grotesk; emoji as section markers; everything centered; rounded-lg everywhere; rounded cards with left accent bars; fake 01/02/03 sequences where order carries no information; decorative stock imagery whose removal loses no information.
 
 Interpret creatively and make unexpected choices that feel genuinely designed for the context. No design should be the same. Vary between light and dark themes, different fonts, different aesthetics. NEVER converge on common choices (Space Grotesk, for example) across generations.
 

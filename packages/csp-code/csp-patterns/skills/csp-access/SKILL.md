@@ -1,7 +1,7 @@
 ---
 name: csp-access
 description: "Full frontend accessibility audit (WCAG 2.1 AA/AAA) plus a11y evidence review: interpret axe / Playwright / Lighthouse reports, check contrast, keyboard navigation, focus-visible, ARIA, form labels, alt text, headings, touch targets. Use when working on design tasks related to access."
-version: "1.1.0"
+version: "1.2.0"
 layer: 3
 category: design
 phase: verify
@@ -212,6 +212,8 @@ v0.5.1 已让 retro.reads 加入 `access`；qa.reads 暂未加入（QA 关注实
 - 适合外审 / 上线前最终合规审核
 
 告知用户当前模式 + 局限性。
+
+**真实用户辅助技术矩阵（自动化不可替代）**：自动化工具只覆盖约 30-40% 的问题。每条关键 flow 过 keyboard / VoiceOver / NVDA / 200% 缩放矩阵；用参与者自己的设备与设置。无真实用户测试条件时，报告显式声明"AT 真人未测"，不得仅凭自动化宣称完全合规。
 
 ### Step 3 — 按 WCAG 4 Principles × 13 Guidelines 逐项审计
 

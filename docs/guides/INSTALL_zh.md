@@ -134,7 +134,7 @@ npm install -g code-skills-package --registry=https://registry.npmjs.org/
 
 ## 技能数量
 
-- 总计: 709 个 skills/条目（397 Skills + 116 Agents + 153 Commands + 36 Workflows + 7 工具）
+- 总计: 711 个 skills/条目（399 Skills + 116 Agents + 153 Commands + 36 Workflows + 7 工具）
 - csp-router: 1 个
 - csp-meta: 32 个
 - csp-workflow: 212 个

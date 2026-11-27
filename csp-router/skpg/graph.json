@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-24T03:19:21.673Z",
+  "generated_at": "2026-11-27T02:55:10.032Z",
   "nodes": {
     "8681655e0ee6": {
       "id": "8681655e0ee6",
@@ -3024,6 +3024,19 @@
         "path": "packages/csp-code/csp-patterns/skills/csp-deployment/SKILL.md"
       }
     },
+    "c85ede4281cb": {
+      "id": "c85ede4281cb",
+      "kind": "skill",
+      "name": "csp-design-concepts",
+      "metadata": {
+        "layer": 3,
+        "category": "patterns",
+        "phase": "plan",
+        "domain": "patterns",
+        "role": "specialist",
+        "path": "packages/csp-code/csp-patterns/skills/csp-design-concepts/SKILL.md"
+      }
+    },
     "5c24b812218b": {
       "id": "5c24b812218b",
       "kind": "skill",
@@ -4725,6 +4738,19 @@
         "domain": "patterns",
         "role": "specialist",
         "path": "packages/csp-code/csp-patterns/skills/csp-user-analytics/SKILL.md"
+      }
+    },
+    "06842217210c": {
+      "id": "06842217210c",
+      "kind": "skill",
+      "name": "csp-user-flow",
+      "metadata": {
+        "layer": 3,
+        "category": "patterns",
+        "phase": "plan",
+        "domain": "patterns",
+        "role": "specialist",
+        "path": "packages/csp-code/csp-patterns/skills/csp-user-flow/SKILL.md"
       }
     },
     "c891588e5f95": {
@@ -13859,6 +13885,60 @@
       "kind": "trigger",
       "name": "social-intel",
       "metadata": {}
+    },
+    "668da6ed864b": {
+      "id": "668da6ed864b",
+      "kind": "trigger",
+      "name": "design concepts",
+      "metadata": {}
+    },
+    "17a78165e914": {
+      "id": "17a78165e914",
+      "kind": "trigger",
+      "name": "design concepts 设计",
+      "metadata": {}
+    },
+    "71824354187e": {
+      "id": "71824354187e",
+      "kind": "trigger",
+      "name": "design-concepts",
+      "metadata": {}
+    },
+    "50e5ff24de15": {
+      "id": "50e5ff24de15",
+      "kind": "trigger",
+      "name": "fix design concepts",
+      "metadata": {}
+    },
+    "5ec56eb92290": {
+      "id": "5ec56eb92290",
+      "kind": "trigger",
+      "name": "fix user flow",
+      "metadata": {}
+    },
+    "4af2e55d284f": {
+      "id": "4af2e55d284f",
+      "kind": "trigger",
+      "name": "review design concepts",
+      "metadata": {}
+    },
+    "70fc05bd273f": {
+      "id": "70fc05bd273f",
+      "kind": "trigger",
+      "name": "review user flow",
+      "metadata": {}
+    },
+    "5c0c2c872359": {
+      "id": "5c0c2c872359",
+      "kind": "trigger",
+      "name": "user flow",
+      "metadata": {}
+    },
+    "2fa98e4334f1": {
+      "id": "2fa98e4334f1",
+      "kind": "trigger",
+      "name": "user-flow",
+      "metadata": {}
     }
   },
   "edges": [
@@ -15501,6 +15581,12 @@
       "metadata": {}
     },
     {
+      "source": "ecbaa8f9a983",
+      "target": "06842217210c",
+      "kind": "triggers",
+      "metadata": {}
+    },
+    {
       "source": "9fed9667e552",
       "target": "1179b083c804",
       "kind": "triggers",
@@ -17093,6 +17179,12 @@
     {
       "source": "6c22b242312f",
       "target": "9f5f9426a0bf",
+      "kind": "triggers",
+      "metadata": {}
+    },
+    {
+      "source": "6c22b242312f",
+      "target": "c85ede4281cb",
       "kind": "triggers",
       "metadata": {}
     },
@@ -19755,6 +19847,60 @@
       "metadata": {}
     },
     {
+      "source": "668da6ed864b",
+      "target": "c85ede4281cb",
+      "kind": "triggers",
+      "metadata": {}
+    },
+    {
+      "source": "17a78165e914",
+      "target": "c85ede4281cb",
+      "kind": "triggers",
+      "metadata": {}
+    },
+    {
+      "source": "71824354187e",
+      "target": "c85ede4281cb",
+      "kind": "triggers",
+      "metadata": {}
+    },
+    {
+      "source": "50e5ff24de15",
+      "target": "c85ede4281cb",
+      "kind": "triggers",
+      "metadata": {}
+    },
+    {
+      "source": "5ec56eb92290",
+      "target": "06842217210c",
+      "kind": "triggers",
+      "metadata": {}
+    },
+    {
+      "source": "4af2e55d284f",
+      "target": "c85ede4281cb",
+      "kind": "triggers",
+      "metadata": {}
+    },
+    {
+      "source": "70fc05bd273f",
+      "target": "06842217210c",
+      "kind": "triggers",
+      "metadata": {}
+    },
+    {
+      "source": "5c0c2c872359",
+      "target": "06842217210c",
+      "kind": "triggers",
+      "metadata": {}
+    },
+    {
+      "source": "2fa98e4334f1",
+      "target": "06842217210c",
+      "kind": "triggers",
+      "metadata": {}
+    },
+    {
       "source": "33b95307fd24",
       "target": "8681655e0ee6",
       "kind": "contains",
@@ -21382,6 +21528,12 @@
     },
     {
       "source": "e94f651cc1ba",
+      "target": "c85ede4281cb",
+      "kind": "contains",
+      "metadata": {}
+    },
+    {
+      "source": "e94f651cc1ba",
       "target": "5c24b812218b",
       "kind": "contains",
       "metadata": {}
@@ -22163,6 +22315,12 @@
     {
       "source": "e94f651cc1ba",
       "target": "d2d95b1b473a",
+      "kind": "contains",
+      "metadata": {}
+    },
+    {
+      "source": "e94f651cc1ba",
+      "target": "06842217210c",
       "kind": "contains",
       "metadata": {}
     },
@@ -24633,6 +24791,12 @@
       "metadata": {}
     },
     {
+      "source": "b0245c519a34",
+      "target": "c85ede4281cb",
+      "kind": "contains",
+      "metadata": {}
+    },
+    {
       "source": "f297e9873811",
       "target": "5c24b812218b",
       "kind": "contains",
@@ -25415,6 +25579,12 @@
     {
       "source": "4df9fd7d77be",
       "target": "d2d95b1b473a",
+      "kind": "contains",
+      "metadata": {}
+    },
+    {
+      "source": "b0245c519a34",
+      "target": "06842217210c",
       "kind": "contains",
       "metadata": {}
     },
@@ -26877,6 +27047,36 @@
       "metadata": {}
     },
     {
+      "source": "c85ede4281cb",
+      "target": "e612ca87e754",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "c85ede4281cb",
+      "target": "a4cb24e61421",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "c85ede4281cb",
+      "target": "06842217210c",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "c85ede4281cb",
+      "target": "ce2ecd531708",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "c85ede4281cb",
+      "target": "a419aeebed65",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
       "source": "5c24b812218b",
       "target": "a4cb24e61421",
       "kind": "related_to",
@@ -27125,6 +27325,36 @@
     {
       "source": "8c79097d6ca3",
       "target": "d42a20929685",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "ce2ecd531708",
+      "target": "06842217210c",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "ce2ecd531708",
+      "target": "c85ede4281cb",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "ce2ecd531708",
+      "target": "69d216d0a290",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "ce2ecd531708",
+      "target": "c026209eb059",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "ce2ecd531708",
+      "target": "13d20e8336c0",
       "kind": "related_to",
       "metadata": {}
     },
@@ -27701,6 +27931,36 @@
     {
       "source": "5e311b56d8ef",
       "target": "254b9286a000",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "06842217210c",
+      "target": "11f391718cfc",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "06842217210c",
+      "target": "ff241b2ba482",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "06842217210c",
+      "target": "13d20e8336c0",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "06842217210c",
+      "target": "ce2ecd531708",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "06842217210c",
+      "target": "c026209eb059",
       "kind": "related_to",
       "metadata": {}
     },
@@ -32601,6 +32861,12 @@
       "metadata": {}
     },
     {
+      "source": "69d216d0a290",
+      "target": "21ff55b99207",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
       "source": "79f71c2f027a",
       "target": "de08736980ce",
       "kind": "mentions",
@@ -33093,6 +33359,48 @@
       "metadata": {}
     },
     {
+      "source": "c85ede4281cb",
+      "target": "e612ca87e754",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "c85ede4281cb",
+      "target": "a4cb24e61421",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "c85ede4281cb",
+      "target": "06842217210c",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "c85ede4281cb",
+      "target": "ce2ecd531708",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "c85ede4281cb",
+      "target": "a419aeebed65",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "c85ede4281cb",
+      "target": "ff241b2ba482",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "c85ede4281cb",
+      "target": "13d20e8336c0",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
       "source": "5c24b812218b",
       "target": "a4cb24e61421",
       "kind": "mentions",
@@ -33387,6 +33695,36 @@
       "metadata": {}
     },
     {
+      "source": "13d20e8336c0",
+      "target": "c85ede4281cb",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "13d20e8336c0",
+      "target": "21ff55b99207",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "a419aeebed65",
+      "target": "ff241b2ba482",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "a419aeebed65",
+      "target": "13d20e8336c0",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "a419aeebed65",
+      "target": "ce2ecd531708",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
       "source": "c54eeaac4e99",
       "target": "c4b318c761d0",
       "kind": "mentions",
@@ -33575,6 +33913,48 @@
     {
       "source": "8c79097d6ca3",
       "target": "d42a20929685",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "ce2ecd531708",
+      "target": "06842217210c",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "ce2ecd531708",
+      "target": "c85ede4281cb",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "ce2ecd531708",
+      "target": "69d216d0a290",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "ce2ecd531708",
+      "target": "c026209eb059",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "ce2ecd531708",
+      "target": "13d20e8336c0",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "ce2ecd531708",
+      "target": "ff241b2ba482",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "ce2ecd531708",
+      "target": "21ff55b99207",
       "kind": "mentions",
       "metadata": {}
     },
@@ -35175,6 +35555,42 @@
       "metadata": {}
     },
     {
+      "source": "06842217210c",
+      "target": "11f391718cfc",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "06842217210c",
+      "target": "ff241b2ba482",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "06842217210c",
+      "target": "13d20e8336c0",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "06842217210c",
+      "target": "ce2ecd531708",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "06842217210c",
+      "target": "c026209eb059",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "06842217210c",
+      "target": "69d216d0a290",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
       "source": "c891588e5f95",
       "target": "bc52ef53c61f",
       "kind": "mentions",
@@ -35711,6 +36127,12 @@
     {
       "source": "ff669dc65507",
       "target": "563d72c1e163",
+      "kind": "mentions",
+      "metadata": {}
+    },
+    {
+      "source": "3ed52e2ea508",
+      "target": "21ff55b99207",
       "kind": "mentions",
       "metadata": {}
     },
@@ -42862,6 +43284,12 @@
     },
     {
       "source": "0406d877f6a8",
+      "target": "c85ede4281cb",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "c85ede4281cb",
       "target": "5c24b812218b",
       "kind": "related_to",
       "metadata": {}
@@ -43624,6 +44052,12 @@
     },
     {
       "source": "d2d95b1b473a",
+      "target": "06842217210c",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
+      "source": "06842217210c",
       "target": "c891588e5f95",
       "kind": "related_to",
       "metadata": {}
@@ -45837,6 +46271,12 @@
       "metadata": {}
     },
     {
+      "source": "c891588e5f95",
+      "target": "06842217210c",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
       "source": "001c580ef5d0",
       "target": "a6eb0b1439d6",
       "kind": "related_to",
@@ -45879,6 +46319,12 @@
       "metadata": {}
     },
     {
+      "source": "9f5f9426a0bf",
+      "target": "c85ede4281cb",
+      "kind": "related_to",
+      "metadata": {}
+    },
+    {
       "source": "48a9ed5b853e",
       "target": "e202ec790b13",
       "kind": "related_to",
@@ -45892,21 +46338,21 @@
     }
   ],
   "stats": {
-    "node_count": 1642,
-    "edge_count": 5338,
-    "skill_count": 709,
-    "trigger_count": 922,
+    "node_count": 1653,
+    "edge_count": 5399,
+    "skill_count": 711,
+    "trigger_count": 931,
     "phase_count": 6,
     "category_count": 5,
     "depends_on_count": 118,
-    "related_to_count": 1393,
-    "mentions_count": 1746,
+    "related_to_count": 1412,
+    "mentions_count": 1773,
     "edge_types": {
-      "contains": 1099,
-      "triggers": 982,
+      "contains": 1103,
+      "triggers": 993,
       "depends_on": 118,
-      "related_to": 1393,
-      "mentions": 1746
+      "related_to": 1412,
+      "mentions": 1773
     }
   }
 }

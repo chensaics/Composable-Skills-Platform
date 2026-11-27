@@ -7,12 +7,12 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![npm](https://img.shields.io/npm/v/code-skills-package)](https://www.npmjs.com/package/code-skills-package)
 [![v0.12.0](https://img.shields.io/badge/version-0.12.0-green)](./CHANGELOG.md)
-[![Registry: 709](https://img.shields.io/badge/entries-709-orange)](./docs/reference/SKILL-INDEX.md)
+[![Registry: 711](https://img.shields.io/badge/entries-711-orange)](./docs/reference/SKILL-INDEX.md)
 [![Platforms: 22+](https://img.shields.io/badge/platforms-22+-brightgreen)](./docs/guides/INSTALL.md)
 
 **面向一人公司与超级个体的 AI 技能操作系统。**
 
-709 条目 · 397 Skills + 116 Agents + 153 Commands + 36 Workflows · 22+ 平台 · 15+ 语言
+711 条目 · 399 Skills + 116 Agents + 153 Commands + 36 Workflows · 22+ 平台 · 15+ 语言
 
 [快速开始](#快速开始) · [架构](#架构) · [文档索引](#文档索引) · [English](./README.md)
 
@@ -26,7 +26,7 @@ CSP 将多个开源 AI 编程项目的精华整合为分层按需加载的技能
 
 <a href="https://maythyai.github.io/code-skills-package/"><img src="./assets/dashboard-overview.svg" alt="CSP 技能仪表盘总览 — 五层架构与技能统计，由 registry 自动生成" width="640" /></a>
 
-**🔗 [在线交互式仪表盘](https://maythyai.github.io/code-skills-package/)** — 按层级、分类、触发词浏览全部 709 个条目
+**🔗 [在线交互式仪表盘](https://maythyai.github.io/code-skills-package/)** — 按层级、分类、触发词浏览全部 711 个条目
 
 </div>
 
@@ -95,7 +95,7 @@ npm install -g code-skills-package && cd /your/project && csp-install
 | [INSTALL_zh.md](./docs/guides/INSTALL_zh.md) / [UPDATE.md](./docs/guides/UPDATE.md) | 安装指南（22+ 平台）与更新指南 |
 | [ENGINEERING.md](./docs/guides/ENGINEERING.md) | 工程管线：单一真相源、构建校验、供应链安全 |
 | [SKILL-AUTHORING_zh.md](./docs/guides/SKILL-AUTHORING_zh.md) / [SKILL-SPEC.md](./docs/reference/SKILL-SPEC.md) | Skill 编写最佳实践与 SKILL.md 规范 |
-| [SKILL-INDEX.md](./docs/reference/SKILL-INDEX.md) | 全部 709 个条目索引 |
+| [SKILL-INDEX.md](./docs/reference/SKILL-INDEX.md) | 全部 711 个条目索引 |
 | [VERSIONING.md](./docs/reference/VERSIONING.md) | 版本管理规范（X=架构，Y=功能，Z=修复） |
 | [FEATURES.md](./docs/reports/FEATURES.md) | 功能列表（版本 × 模块 × 集成状态） |
 | [examples/](./examples/README.md) | 五个真实运行示例（审查、安全、构建修复、简化、仪表盘） |

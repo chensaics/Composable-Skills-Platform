@@ -3,7 +3,7 @@ name: csp-edge
 description: >
   Edge case and exception state design. Given a flow or set of screens, proactively exhausts all
   Use when working on design tasks related to edge.
-version: "1.0.0"
+version: "1.1.0"
 layer: 3
 category: design
 phase: build
@@ -255,6 +255,16 @@ role: specialist
 - 离线时的同步状态要明确（"3 条等待同步 / 2 条已同步"）
 
 ---
+
+### 状态设计硬规则（跨类别，走查时逐条对照）
+
+- **每个状态必须有出口，无死胡同**：任何 empty/error/disabled/offline 状态都要给出用户可执行的下一步（重试/返回/替代路径/联系支持）
+- **出错不清空用户输入**：错误恢复后已填内容保留；多步流程回退不丢数据
+- **加载分级**：<100ms 无需指示器；1-10s 明确加载态；>10s 给进度/预估/后台选项；永不白屏；长加载可取消
+- **undo 优于 "Are you sure?"**：可逆操作用撤销代替二次确认弹窗；不可逆操作才确认
+- **同一错误提示不得重复超过一次**（对话/语音场景：1 次换措辞 → 2 次给选项 → 3 次给退出通道）
+- **消除不可能状态**：如 loading+error 并存；状态机建模时 states/events/transitions/guards 四要素齐全
+- **省略即声明**：未设计的状态必须在报告中显式列出，不得静默跳过
 
 ### Step 3 — 关键缺失识别 + 优先级
 

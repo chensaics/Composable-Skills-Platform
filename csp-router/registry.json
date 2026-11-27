@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "total_skills": 709,
+  "total_skills": 711,
   "shards": [],
   "skill_metadata": "skill-metadata.yaml",
   "skills": [
@@ -4074,6 +4074,21 @@
       "priority": 10
     },
     {
+      "name": "csp-design-concepts",
+      "description": "Use when 设计方案发散与收敛裁决（parallel concepts / concept selection / 方向对比 / 方案选型 / 设计评审选方向）——多概念必须行为级差异、选择标准先于比较固定、禁止落选功能嫁接。产品点子发散归 csp-brainstorming，视觉情绪板归 csp-board。",
+      "layer": 3,
+      "category": "patterns",
+      "triggers": {
+        "keywords": [],
+        "file_patterns": [],
+        "context": []
+      },
+      "stack_detection": false,
+      "path": "packages/csp-code/csp-patterns/skills/csp-design-concepts/SKILL.md",
+      "deps": [],
+      "priority": 10
+    },
+    {
       "name": "csp-design-system-capture",
       "description": "Capture or update a design system from existing UI evidence: Figma variables, Tailwind config, CSS variables, screenshots, DOM/computed styles. Generates or refines DESIGN.md with confidence labels, reconciles source-of-truth conflicts, and identifies token/component drift.",
       "layer": 3,
@@ -6035,6 +6050,21 @@
       },
       "stack_detection": false,
       "path": "packages/csp-code/csp-patterns/skills/csp-user-analytics/SKILL.md",
+      "deps": [],
+      "priority": 10
+    },
+    {
+      "name": "csp-user-flow",
+      "description": "Use when 画屏幕级用户流程图、梳理用户路径与分支异常（user flow / task flow / wire flow / 流程梳理 / 流程图），在画线框或原型之前先走通任务。情感旅程归 csp-journey，多屏 IA 与代码生成归 csp-flow-web / csp-flow-mobile。",
+      "layer": 3,
+      "category": "patterns",
+      "triggers": {
+        "keywords": [],
+        "file_patterns": [],
+        "context": []
+      },
+      "stack_detection": false,
+      "path": "packages/csp-code/csp-patterns/skills/csp-user-flow/SKILL.md",
       "deps": [],
       "priority": 10
     },
@@ -8890,7 +8920,7 @@
     },
     {
       "name": "csp-fullstack-spec-generator",
-      "description": "全栈技术规格生成器。为每个 Feature 生成完整的、可直接指导实现的技术规格文档，覆盖：UI/UX 原型描述、数据库 Schema（DDL 级）、API 契约（OpenAPI 级）、后端架构设计、前端组件树、测试策略、安全考量。当技术选型完成后需要生成详细实现规格、或用户需要'每个 feature 的完整技术细节'时使用。",
+      "description": "全栈技术规格生成器。产出覆盖 8 个面的完整 Spec：1.接口契约 2.数据模型+DDL 3.业务规则 4.错误场景 5.状态机 6.前端交互(状态矩阵/操作路径/表单校验) 7.安全/权限(RBAC矩阵/鉴权/限流) 8.运维就绪(配置/依赖/开关/可观测/迁移)。当技术选型完成后需要生成详细实现规格时使用。",
       "layer": 2,
       "category": "workflow",
       "triggers": {

@@ -2,7 +2,7 @@
 name: csp-user-analytics
 description: >
   Designs and implements user analytics systems including event taxonomy, platform integration, retention metrics, funnel tracking, A/B testing, and privacy-compliant data collection.
-version: 0.1.0
+version: 0.2.0
 layer: 3
 category: patterns
 domain: patterns
@@ -508,6 +508,12 @@ const RETENTION_CONFIG = {
 ```
 
 ## A/B Testing Infrastructure
+
+**实验纪律硬规则**：
+- 一次只测一个变量；多变量同改无法归因
+- 达到 minimumSampleSize 前不偷看显著性、不早停（早看 = 假阳性膨胀）
+- 按整周运行（覆盖工作日/周末行为差异），不半周截断
+- 护栏指标预先定义；护栏恶化即停，即使主指标提升
 
 ```typescript
 interface Experiment {

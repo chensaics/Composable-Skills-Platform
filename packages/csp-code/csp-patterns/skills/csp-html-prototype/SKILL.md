@@ -1,14 +1,14 @@
 ---
 name: csp-html-prototype
 description: "生成用于 UI 线框图和模型图的交互式 HTML 原型页面。支持移动端、桌面端和平板设备，并可采用高保真或低保真风格。当用户要求创建原型、线框图、模型图、页面设计或 UI 布局时使用。"
-version: 0.3.0
+version: 0.5.0
 layer: 3
 category: patterns
 phase: plan
 domain: patterns
 scope: design
 tools: [Read, Write, Edit, Glob, Grep]
-related_skills: []
+related_skills: [csp-user-flow, csp-design-concepts, csp-check, csp-edge, csp-flow-mobile]
 role: specialist
 ---
 
@@ -34,6 +34,16 @@ $ARGUMENTS
 
 
 
+## 流程先行门控（先走通任务，再打磨界面）
+
+**结构/流程未定 → 禁止直接画页面。** 先确认用户流，再生成原型：
+
+1. 输入中无已确认流程时，先产出最小用户流：入口 → happy path → 决策分支 → 失败与恢复 → 取消/返回出口。**每条连线标注触发动作**，每个状态有出口（无死胡同）。多屏/复杂流程路由 `[[skill:csp-flow-web]]` / `[[skill:csp-flow-mobile]]`。
+2. **保真度匹配问题，而非匹配进度**：结构/导航/分组未定 → `fidelity=low` 灰度线框；视觉层级/配色问题 → `fidelity=high` 静态 mockup；导航/输入/状态/恢复问题 → `fidelity=high` + 完整交互。
+3. 一个流程只服务一个用户目标；宁深一条流，勿铺假产品。
+4. 平台与受众约束从一开始就进入设计，不是美化后再补：移动端（输入/导航/拇指操作范围）、适老化（可读/容错/清晰反馈）、儿童（年龄/理解能力/家长角色）。
+5. **用户催促或指定保真度不构成流程确认**；Step 3 的"描述足够明确→直接生成"仅指跳过追问，不豁免本门控。
+
 ## 执行流程
 
 ### Step 1：解析参数
@@ -48,9 +58,9 @@ $ARGUMENTS
 | filename | 输出文件名 | prototype-{name}.html |
 
 **设备尺寸规范：**
-- mobile: 375×812（iPhone 标准）
+- mobile: 375×812（iPhone 标准）；触控目标 ≥44px；输入框字号 ≥16px（防 iOS 聚焦缩放）；底部安全区 34px；键盘弹起不得遮挡主操作
 - tablet: 768×1024（iPad 标准）
-- desktop: 1440×900（桌面标准）
+- desktop: 1440×900（桌面标准）；主导航禁用汉堡菜单
 
 **文件名规则：** 从需求中提取核心名词转为 kebab-case，并追加版本号后缀 `-v{N}`。
 - 首次生成：扫描 `{{当前工作区}}/.csp/artifacts/prototype-html/` 目录下同名前缀文件，取最大版本号 +1；若无同名文件则从 `v1` 开始。
@@ -107,6 +117,8 @@ $ARGUMENTS
 - 边框用 2px dashed #ccc
 - 文本区域用灰色块占位
 - 手绘风格字体（可选 'Comic Neue' CDN）
+- **灰度线框硬约束**：真实标签与代表性文案（禁 lorem ipsum/匿名盒子）；图片一律"带标签的占位符"；注释仅用于暴露假设/待决问题；"刻意未完成 ≠ 粗糙"——间距、可读性、响应式仍须合格
+- **多方案对比**：布局未定时给 2-3 个**结构性不同**的方向（导航模型/分组顺序/主操作位置/密度/总览vs分步），换色或微调卡片不算方向；每方向命名 + 一句 tradeoff，同文件内用键盘可操作的选择器切换
 
 #### 5.5 响应式
 - 使用 viewport meta 标签
@@ -116,9 +128,17 @@ $ARGUMENTS
 
 #### 5.6 交互能力
 - Tab 切换：用纯 CSS 或少量 JS 实现
-- 按钮点击：`onclick` 弹出简单 toast 或切换状态
+- 按钮点击：`onclick` 弹出简单 toast 或切换状态；涉及业务动作的 toast 必须带"演示数据"字样（如"预约成功（演示）"），不得伪装真实业务结果
 - 折叠展开：用 `<details><summary>` 或 JS toggle
 - 轮播/滑动：简单 CSS 动画即可，不要过度复杂
+
+#### 5.7 原型交互完整性
+- **先列状态表再编码**（验证流程时强制）：loading / empty / error / success / disabled / 领域态；异步动作必须有 loading + success + 失败恢复；集合必须考虑空态；禁用必须解释原因
+- **省略即声明**：不硬塞无关状态，但省略的状态必须在交付时显式列出
+- **返回保留输入**：从任何页面返回，已填内容不丢失；错误后不清空用户输入；失败可重试（error→ready）
+- **无死按钮**：删除无行为控件；属于真实系统的动作"解释边界而非假装完成"
+- **生产边界声明（无条件）**：文件含任何可点击动作 → 页首必须有横幅 `Interactive prototype · local sample data（未接后端）`；纯静态 mockup 须显式声明"静态 mockup，无交互"。原型中的"提交成功"不代表真实业务成功
+- 对话框：可访问名 + 焦点圈闭 + Esc 关闭 + 焦点归还触发器；关键行为不藏 hover；尊重 prefers-reduced-motion
 
 ### Step 6：质量校验
 
@@ -130,6 +150,12 @@ $ARGUMENTS
 - [ ] mobile 模式下在 375px 宽度内不溢出
 - [ ] 所有可点击元素有 `cursor: pointer`
 - [ ] 低保真模式下无彩色元素
+- [ ] 宽桌面 + 窄移动双宽度实测：阅读顺序/换行/无意外横向溢出
+- [ ] 键盘走查：Tab/Shift+Tab/Enter/Space/Esc 全流程可达，焦点可见、转场后落位、对话框焦点归还
+- [ ] 逐表面检查计算前景/背景色对比度（防深色区继承 body 色）；状态不只靠颜色区分
+- [ ] 每条声明的点击路径实际走通（含失败→重试→成功）；保存类界面走 保存→刷新读回→失败恢复
+
+**无浏览器工具时**：必须显式声明哪些检查未验证，不得以读源码替代实测；可路由 `[[skill:csp-playwright-ui-test]]` 取证。
 
 ### Step 7：输出与提示
 
@@ -153,6 +179,13 @@ $ARGUMENTS
 - **error**：异常/报错状态
 
 每种状态生成为同一 HTML 文件中的不同 tab 或 section，方便对比。
+
+## 原型调节面板（Tweaks，可选但推荐）
+
+供评审现场切换假设，不用改代码重生成：
+- 默认加 2-3 个调节项，面板最多 5-6 项；**离散选项不用 slider**；默认值即完成设计；localStorage 持久化
+- 典型项：布局 A/B/C、数据量 5/20/100、状态 empty/loading/success/error、速度 0.5-2x
+- 调节项只暴露设计假设，不暴露生产配置；面板本身标注"原型调节"
 
 ## 提示词模板
 
