@@ -208,6 +208,12 @@ Task D: package.json, src/config/
 
 **Pre-commit**：trailing-whitespace / end-of-file-fixer / check-yaml / check-added-large-files（≤500KB）/ check-merge-conflict / detect-private-key / shellcheck / actionlint / oxlint·ruff。
 
+**文件大小硬门禁（G-18）**：`wc -l <target_file>` > 500 → 先拆再写，禁止在 God Module 末尾追加。纯配置/声明式文件例外。
+
+**分层硬门禁（G-19）**：Transport handler 禁止直接 import Domain 模块。`grep -rn "from.*domain\|from.*agents" <handler_dir>/` 命中 → BLOCKED（必须有 Service 层）。
+
+**配置安全（G-20）**：`grep -rn "except Exception:" | grep -v "raise\|logger"` → Bare except 吞错必须修正。
+
 **AI Agent 权限**：读文件允许；编辑关键路径需审批；执行命令需审批（或自动批准白名单）；默认禁网络；密钥经环境变量注入、Agent 不直接读。
 
 **可观测性**：OpenTelemetry（traces/metrics/logs OTLP 导出）；遥测事件集中声明、PII 脱敏后发送。

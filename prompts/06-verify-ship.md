@@ -113,8 +113,14 @@
 | 9 | **Contract Tests**（跨服务/跨团队/MCP tool 适用） | Provider ↔ Consumer 契约无漂移；MCP tool schema 与实现一致 | `ran: pact verify / mcp-contract-runner` |
 | 10 | **Mutation Score**（核心模块：支付/权限/编排） | 核心模块 ≥ 80%；equivalent mutants 已标注 | `ran: stryker run` 报告 |
 | 11 | **可观测性校验** | 关键路径有 OTEL span；结构化日志；trace_id 贯通 | `ran: otel-validator / 检查 instrumentation 配置` |
+| 12 | **文件大小预算（G-18）** 🔴 | 零逻辑文件 >500 行（纯配置/声明式例外） | `find . -name "*.py" -o -name "*.ts" | xargs wc -l | awk '$1>500'` 零命中 |
+| 13 | **分层架构（G-19）** 🔴 | Transport handler 零直接 import Domain 模块 | `grep -rn "from.*domain\|from.*agents" gateway/` 零命中 |
+| 14 | **配置 Fail-Loud（G-20）** | 启动钩子零 bare `except: pass` 吞错 | `grep -rn "except Exception:" | grep -v "raise\|logger"` 人工复核 |
+| 15 | **版本同步（G-23）** | tag / lifecycle-state / AGENTS.md / CHANGELOG 版本一致 | `python3 prompts/scripts/lifecycle_tag_reconcile.py --check` exit 0 |
+| 16 | **索引一致性（G-24）** | 零孤儿 PMS/CMS/TMS 模块 | diff modules/ vs INDEX.md 条目 |
+| 17 | **文档归档（G-25）** | 至多 3 个活跃 spec/task 版本目录 | `ls -d .csp/specs/v*/ | wc -l` ≤ 3 |
 
-> 7–11 项**适用时必检**，不适用要在 verification-report 写明理由（如"纯后端服务无 UI，跳过 7、8"）。
+> 7–17 项**适用时必检**，不适用要在 verification-report 写明理由（如"纯后端服务无 UI，跳过 7、8"）。
 > 跳过无理由 = BLOCKED。
 
 > **执行方式纪律**：每项必须标 `ran: <实际命令> exit <code>` 或 `not-run: <原因>`。**`not-run` = `BLOCKED` = 不发布**。grep/code review 不能替代 1–4 项的动态验证（typecheck 才能抓类型错、build 才能抓模板/响应式错、test 才能抓运行时行为）。

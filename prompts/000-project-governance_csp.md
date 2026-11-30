@@ -68,6 +68,32 @@
 
 **三基线闭环**：PMS 定义"要做什么"→ CMS 定义"代码怎么做"→ TMS 定义"怎么验证做得对"→ 07 复盘 findings 回流更新 PMS。DDS 是跨三基线的字段级真相源——PMS 提需求时说"需要用户表"、Spec 设计时说"user_id 是 UUID"、代码/Migration/API 回应时全部从这里取字段名。
 
+### 版本同步门控（G-23）
+
+每次 `git tag -a vX.Y.Z` 后，三项版本记录必须同 commit 更新：
+- `.csp/lifecycle-state.json`（运行时真相）
+- `.csp/AGENTS.md`（Agent 配置）
+- `CHANGELOG.md`（发布记录）
+
+**偏离超 3 个版本 → BLOCKED**（复盘：AGENTS.md 曾落后 22 个版本，lifecycle-state 落后 14 个版本）。
+
+### 索引一致性（G-24）
+
+新增/重命名/删除 PMS/CMS/TMS 模块时，对应 index 必须同 commit 更新：
+```bash
+# 提交前检查
+diff <(ls -d modules/*/ | xargs -n1 basename | sort) \
+     <(grep '^- \[' INDEX.md | grep -oP '\[.*?\]' | tr -d '[]' | sort)
+```
+
+### 文档归档（G-25）
+
+新版本 spec/task 产出时，旧版本必须在同一 checkpoint commit 或下一 commit 中入 archive。活跃版本目录 >3 → BLOCKED。
+
+### 构建产物卫生（G-26）
+
+`.gitignore` 必须覆盖全部缓存目录（`.mypy_cache`/`.ruff_cache`/`.pytest_cache`/`.coverage`/`playwright-report`）。Agent 禁止提交缓存文件。
+
 **DDS 格式**（`docs/architecture/DATA-SCHEMA.md`）：
 
 ```markdown
