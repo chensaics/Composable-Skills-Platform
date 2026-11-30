@@ -5,26 +5,298 @@
 ## 测试全流程
 
 ```
-PRD Features + AC + Spec 可测试性点 ──→ 测试依据提取 ──→ 用例设计（7 种技术）
+Spec 可测试性点 + 前端 API 调用 ──→ T0 框架检测与预检（Build + 契约检查 + 模式完整性）
+                                       │  Lint/TypeCheck/Build + 前后端路由匹配 + 兄弟模块对称
+                                       ↓
+                          ┌─── 测试依据提取（TB）: Spec + 代码事实双重来源
+                          │
+                          ↓
+                          ┌─── 用例设计（TD）: 7 种技术
+                          │
+                          ↓
+                          ┌─── 单元测试（TU）: 业务逻辑/纯函数
+                          ├─── API/集成测试（TI）: 接口契约/跨服务
+                          ├─── E2E 测试（TE）: 关键用户旅程
+                          ├─── 视觉回归（TV）: UI 一致性
+                          ├─── 性能测试（TP）: 负载/压力
+                          ├─── 安全测试（TSEC）: 鉴权/注入/越权
+                          └─── 专项测试: 无障碍/国际化/混沌/模糊
                                           │
                                           ↓
-                          ┌─── 单元测试（业务逻辑/纯函数）
-                          ├─── API/集成测试（接口契约/跨服务）
-                          ├─── E2E 测试（关键用户旅程）
-                          ├─── 视觉回归（UI 一致性）
-                          ├─── 性能测试（负载/压力）
-                          ├─── 安全测试（鉴权/注入/越权）
-                          └─── 专项测试（无障碍/国际化/混沌/模糊）
-                                          │
-                                          ↓
-                                    质量门控 ──→ 上线验证
+                                    质量门控（TQ） ──→ 上线验证
 ```
+
+---
+
+## Phase T0：环境探活与框架构建预检（Pre-Flight）
+
+> 强约束：在任何测试用例执行之前，必须确认项目可以构建。测试框架不是编译错误发现工具——把"代码能否构建"的验证交给 build 命令，把"功能是否符合 Spec"的验证留给测试。
+
+### T0.1 技术栈识别与构建命令定位
+
+按 `package.json` / `Cargo.toml` / `go.mod` / `pom.xml` 等 manifest 文件识别项目技术栈，定位实际构建命令：
+
+| 检测信号 | 框架/工具 | **真实验证命令** |
+|---------|----------|----------------|
+| `package.json` 含 `next` | Next.js | `next build` |
+| `package.json` 含 `vite`（非 `vitest` only） | Vite (React/Vue/Svelte) | `vite build` |
+| `package.json` 含 `@remix-run/dev` | Remix | `remix build` |
+| `package.json` 含 `nuxt` | Nuxt | `nuxt build` |
+| `package.json` 含 `@angular/cli` | Angular | `ng build` |
+| `package.json` 含 `astro` | Astro | `astro build` |
+| `package.json` 含 `@sveltejs/kit` | SvelteKit | `vite build` |
+| `package.json` 含 `react-scripts` | CRA | `react-scripts build` |
+| 仅 TypeScript，无框架依赖 | 纯 TS 项目 | `tsc --noEmit` |
+| 无 TS，纯 JS | 纯 JS 项目 | Node 语法解析或项目约定构建命令 |
+| 非 Node 项目 | Python/Go/Rust/Java | 按 G-13 对应命令（`mypy` / `go build` / `cargo check` / `mvn compile`） |
+
+### T0.2 框架项目构建强制规则 🔴
+
+**带框架的前端项目：`tsc --noEmit` exit 0 ≠ 项目可构建。**
+
+`tsc` 只做类型检查，不验证以下任一项，但框架 build 会全部覆盖：
+
+| 编译维度 | `tsc --noEmit` | 框架 build |
+|---------|:---:|:---:|
+| TypeScript 类型 | ✅ | ✅ |
+| 模块 resolve（`@/components/ui/button` 是否存在） | ❌ | ✅ |
+| CSS/样式编译（PostCSS / Tailwind / Sass parse / `@import` resolve） | ❌ | ✅ |
+| 资源引用（图片/字体/JSON 路径） | ❌ | ✅ |
+| 框架编译管线（JSX transform / Svelte compile / Vue SFC） | ❌ | ✅ |
+| 代码分割 & 动态 import | ❌ | ✅ |
+| 环境变量/构建时替换 | ❌ | ✅ |
+
+**因此：带框架的前端项目必须以框架自身的 build 命令作为测试前置验证，严禁以 `tsc --noEmit` 替代。**
+
+### T0.3 预检清单（全部通过 → 进测试）
+
+| # | 检查项 | 验证方式 | 通过标准 |
+|---|--------|---------|---------|
+| T0-1 | Lint | 项目 lint 命令 | exit 0 |
+| T0-2 | 类型检查 | `tsc --noEmit` / `mypy` / … | exit 0 |
+| T0-3 | **框架 Build**（有框架时） | `next build` / `vite build` / … | exit 0，无 error |
+| T0-4 | **纯 TS/JS Build**（无框架时） | `tsc --noEmit` 或项目约定 build 命令 | exit 0 |
+| T0-5 | 测试基建健康 | `pytest --collect-only` / `vitest run --reporter=json` | 测试框架可正常加载，conftest/fixture/mock 不断裂 |
+| T0-6 | **前后端 API 契约存在性** 🔴 | 扫描前端 API 调用（fetch/axios/useQuery/useMutation）→ 提取 HTTP method + path → 对比后端已注册路由。前端调用但后端无路由 → BLOCKED | 前端调用 100% 能在后端找到匹配路由 |
+| T0-7 | **API 响应 Schema 一致性** 🔴 | 扫描前端 API 响应类型定义（TypeScript interface/type）→ 提取字段名和类型 → 对比后端实际响应体（OpenAPI schema / 路由 handler 返回的 model/dict/serializer）。字段名不一致 → BLOCKED | 前端期望的字段 100% 能在后端响应中找到，且类型兼容 |
+| T0-8 | **前后端权限逻辑一致性** | 提取前端 auth guard / role check 逻辑 → 提取后端 permission decorator / dependency → 对比角色集和提升规则。逻辑不对称 → BLOCKED | 前后端对同一角色有相同的权限判断结果 |
+| T0-9 | **文件大小预算 🔴** | `wc -l` 检查所有 .py/.ts/.tsx/.go 文件，超过 500 行 → BLOCKED（拆分为多个文件后重检）。纯配置/声明式文件例外 | 零 God Module（>500 行逻辑文件） |
+| T0-10 | **分层架构检查 🔴** | 扫描 transport/handler 层文件的 import → 直接导入 domain 模块而无 service 中间层 → BLOCKED | Handler → Service → Domain 三层分明 |
+| T0-11 | **配置 Fail-Loud** | 扫描 `bare except: pass`（不含 `raise`/`logger.error` 的 `except Exception`）→ BLOCKED。配置文件加载路径失败静默返回默认值 → BLOCKED | 关键配置缺失 → 系统拒绝启动而非降级 |
+| T0-12 | **有状态组件持久化审计** | 扫描新增 scheduler/cache/queue/session 组件 → 检查是否有持久化策略文档 → 无文档 → WARNING（需注明重启容忍度） | 每个有状态组件有明确的持久化或容忍说明 |
+| T0-13 | **可观测性默认开启** | 扫描新增 API 端点/后台任务/定时任务 → 至少一条结构化日志 → 无日志 → WARNING | 新增运行时路径 100% 有结构化日志 |
+| T0-14 | **版本一致性 🔴** | `tag - lifecycle-state - AGENTS.md - CHANGELOG` 四项版本号交叉验证。不一致 → BLOCKED | 所有版本记录指向同一版本 |
+| T0-15 | **索引完整性** | 扫描 modules/ tasks/ 目录 vs INDEX.md / TASK-INDEX.md 条目。孤儿条目 → BLOCKED | 零孤儿模块/任务 |
+| T0-16 | **文档归档滞后** | 检查 specs/ tasks/ 目录中当前版本以下的未归档版本数。>3 → BLOCKED | 至多 3 个活跃版本目录 |
+| T0-17 | **构建产物卫生** | 检查 .gitignore 覆盖所有缓存目录 + staged diff 中无缓存文件。未覆盖 → BLOCKED | 零构建缓存进入仓库 |
+
+**任一项不通过 → BLOCKED，不进 TB。** 测试不应在"代码无法构建"的状态下运行。
+
+### T0.4 前后端 API 契约存在性检查（T0-6 详解）🔴
+
+> 这是整个测试 Pipeline 中唯一不依赖 Spec 的跨层验证——代码本身就是契约。前端代码中的 API 调用是事实上的需求，不依赖 Spec 是否完整。
+
+**为什么必须做**（来自复盘——`POST /jobs` 前端调用但后端没有路由，`GET /hot-radar/merged` 端点完全缺失，所有基于 Spec 的测试都漏掉）：
+
+- TB 测试依据从 Spec 提取 → Spec 不完整则用例不完整
+- TI API 测试按 Spec 列出的端点测 → 没列出的端点不会被测
+- TE E2E 测试只覆盖关键用户路径 → 非关键路径的 API 调用可能被跳过
+- **唯一不受 Spec 完整性影响的就是代码本身的 API 调用**
+
+**执行方式**：
+
+```
+Step 1: 扫描前端 — 提取所有 API 调用
+  模式匹配（语言无关，匹配 HTTP method + path）：
+  - fetch('/api/v1/news_radar/jobs', { method: 'POST' })
+  - axios.post('/api/v1/news_radar/jobs', ...)
+  - useMutation({ mutationFn: () => api.post('/api/v1/news_radar/jobs') })
+  - apiClient.post('/api/v1/news_radar/jobs', ...)
+  - $.post('/api/v1/news_radar/jobs', ...)
+  - useQuery({ queryKey: ['hotRadar'], queryFn: () => get('/api/v1/topic/hot-radar/merged') })
+  输出: [{method: "POST", path: "/api/v1/news_radar/jobs", file: "frontend/.../NewsRadar.tsx", line: 42}, ...]
+
+Step 2: 扫描后端 — 提取所有已注册路由
+  模式匹配（框架无关）：
+  - FastAPI: @router.post("/jobs") / app.include_router(news_radar.router, prefix="/api/v1/news_radar")
+  - Express: app.post("/api/v1/news_radar/jobs", ...)
+  - Flask: @app.route("/api/v1/news_radar/jobs", methods=["POST"])
+  - Next.js: export async function POST() / route.ts
+  输出: [{method: "POST", path: "/api/v1/news_radar/jobs", file: "backend/.../news_radar.py", line: 67}, ...]
+
+Step 3: Diff → 前端调用匹配后端路由
+  - 完整 path 匹配: /api/v1/news_radar/jobs POST ↔ @router.post("/jobs") + prefix="/api/v1/news_radar"
+  - 参数化路径匹配: /api/v1/news_radar/jobs/{job_id} GET ↔ @router.get("/jobs/{job_id}")
+  - 前端调用了但后端无匹配路由 → BLOCKED（证据：前端文件:行号）
+  - 后端有路由但前端无调用 → WARNING（可能为死代码、定时任务、或外部调用，需标注用途）
+```
+
+**输出**：`.csp/artifacts/verify/api-contract-check-{version}.md`（命中/缺失/WARNING 三列 + 证据定位）
+
+**反例（复盘实证）**：
+```
+前端调用                         后端路由状态          检查结果
+POST /api/v1/news_radar/jobs    → 无匹配路由          BLOCKED（缺失 POST）
+GET  /hot-radar/merged          → 无匹配路由          BLOCKED（端点完全未注册）
+```
+
+不依赖 Spec 的跨层验证——即使 Spec 漏写了端点，代码中存在的事实调用会被检查到。
+
+### T0.5 模块模式完整性检查 🔴
+
+> 当项目中已有模块遵循某种结构模式（如每个资源都有 POST + GET），新增模块必须匹配——不对称往往是遗漏，不是有意设计。
+
+**为什么必须做**（来自复盘——`daily_digest.py` 和 `viral_chase.py` 都有 `POST /jobs` + `GET /jobs/{job_id}`，但 `news_radar.py` 只有 GET，漏掉了 POST）：
+
+**执行方式**：
+
+```
+Step 1: 识别模式 — 扫描同级模块的路由集合
+  同目录下的兄弟模块（如 backend/app/api/v1/*.py），提取每个模块的 HTTP method 集合：
+  daily_digest.py → {POST /jobs, GET /jobs/{job_id}}
+  viral_chase.py  → {POST /jobs, GET /jobs/{job_id}}
+  news_radar.py   → {GET /jobs/{job_id}}        ← 模式不对称
+
+Step 2: 判断模式类型
+  - CRUD 完整型: 资源有 POST + GET + PUT/PATCH + DELETE → 新资源缺任一种 → BLOCKED
+  - 读写型:     资源有 POST + GET → 新资源缺 POST 或 GET → BLOCKED
+  - 只读型:     资源只有 GET → 新资源多了 POST → 核实是否为有意扩展
+
+Step 3: 裁决
+  - 缺失的 method 在前端有调用 → BLOCKED（证据：前端调用文件:行号）
+  - 缺失的 method 在前端无调用 → WARNING（可能是有意只读设计，需在 Spec 中注明原因）
+```
+
+**反例（复盘实证）**：
+```
+兄弟模块方法集合对比：
+  daily_digest.py: {POST, GET}  ← 模式基准
+  viral_chase.py:  {POST, GET}  ← 模式匹配
+  news_radar.py:   {GET}        ← 🔴 缺 POST — 但前端确实调用了 POST
+→ 如果 Pipeline 在 T0 阶段检查过模式对称性，开发阶段就能发现遗漏
+```
+
+**输出**：`.csp/artifacts/verify/module-pattern-check-{version}.md`（同级模块方法矩阵 + 偏离项 + 裁决）
+
+### T0.6 API 响应 Schema 一致性检查（T0-7 详解）🔴
+
+> 端点存在（T0-6 pass）+ HTTP method 匹配 ≠ 前端能正确消费响应。字段名不一致导致 `undefined.toFixed()` 这类运行时崩溃——tsc 和 build 都通过，只有真实请求才暴露。
+
+**为什么必须做**（来自复盘——前端 `TitleScore` 接口定义 `overall_score: number`，但后端实际返回 `{ total: 85.5, ... }`。`score.overall_score.toFixed(1)` → `undefined.toFixed(1)` → TypeError。T0-6 确认了端点存在，但没确认字段名一致）：
+
+**执行方式**：
+
+```
+Step 1: 从后端提取响应 Schema
+  三种来源，按优先级：
+  (A) OpenAPI/Swagger 自动生成 → 最可靠
+  (B) 路由 handler 的返回类型注解（Pydantic model / SQLAlchemy schema / TypedDict）
+  (C) 静态分析 handler 中构造的返回 dict/object 的 key 集合
+
+  输出: {
+    "POST /api/v1/title-optimizer/score": {
+      fields: ["total", "emotional_score", "structure_score", "hook_score", "readability_score", "issues", "suggestions"],
+      types: { total: "number", emotional_score: "number", ... }
+    }
+  }
+
+Step 2: 从前端提取期望的响应类型
+  扫描前端中与 API 调用关联的 TypeScript 类型定义：
+  - api.post<TitleScore>("/title-optimizer/score") → 提取 TitleScore 接口
+  - const { data } = useQuery<TitleScore>(...) → 提取 TitleScore 接口
+  - 接口所在文件的 interface/type 定义
+  
+  输出: {
+    "POST /api/v1/title-optimizer/score": {
+      fields: ["overall_score", "emotional_score", "structure_score", "readability_score", "platform"],
+      types: { overall_score: "number", ... }
+    }
+  }
+
+Step 3: Diff → 字段名和类型对比
+  - 后端有的字段，前端没定义 → WARNING（前端可能遗漏了有用字段）
+  - 前端定义了但后端不返回的字段 → BLOCKED（运行时 undefined，证据：前端文件:行号 + 后端 handler 文件:行号）
+  - 同名但类型不兼容（前端期望 number，后端返回 string） → BLOCKED
+```
+
+**反例（复盘实证）**：
+```
+前端 TitleScore 接口:                   后端实际响应:
+  overall_score: number     ←→ 无此字段   ← BLOCKED（前端访问 undefined）
+  emotional_score: number   ←→ emotional_score: number  ✅
+  structure_score: number   ←→ structure_score: number   ✅
+  readability_score: number ←→ readability_score: number ✅
+  platform: string          ←→ 无此字段   ← BLOCKED（前端访问 undefined）
+  (缺失)                    ←→ total: number             ← WARNING（后端有但前端没用）
+  (缺失)                    ←→ hook_score: number        ← WARNING（后端有但前端没用）
+```
+
+**运行时兜底**（即使静态检查漏了，运行时不炸）：
+- API 响应消费处使用可选链：`score?.overall_score?.toFixed(1) ?? '--'`
+- 或使用 zod/yup 运行时校验，校验失败 → 明确错误而非静默 undefined
+
+### T0.7 前后端权限逻辑一致性检查（T0-8 详解）🔴
+
+> 前后端的权限逻辑独立维护 → 逻辑漂移是必然的。当后端 deps.py 把个体 `operator` 提升为 `owner` 但前端 `effectiveRole` 只提升 `admin` 时，`operator` 用户看到的是"无权限"而不是功能。
+
+**为什么必须做**（来自复盘——个体会员用户（无团队、角色为 operator）被前端要求"超级管理员"权限，尽管后端早已把个体 operator 当作 owner 对待。加上后端散落的 `role == "admin"` 检查遗漏 `super_admin`）：
+
+**执行方式**：
+
+```
+Step 1: 提取前端权限边界
+  扫描所有 auth guard / role check / permission hook：
+  - if (role !== "admin" && role !== "super_admin") return <NoAccess />
+  - requireRole(["admin", "super_admin"])
+  - effectiveRole 提升逻辑（如 solo admin → super_admin）
+  
+  输出: {
+    roles: ["admin", "super_admin"],
+    elevation: { solo_admin: "super_admin" },  // 注意：缺 operator
+    blocked_routes: ["/studio/admin", "/observability", ...]
+  }
+
+Step 2: 提取后端权限边界
+  扫描所有 permission decorator / dependency / 硬编码 role check：
+  - @require_role("admin")
+  - if role == "admin"  ← 窄检查，不漏 super_admin
+  - deps.get_current_user() 中的角色提升逻辑
+  
+  输出: {
+    roles: ["owner", "admin", "super_admin"],
+    elevation: { solo_admin: "owner", solo_operator: "owner" },  // 注意：有 operator
+    protected_endpoints: ["GET /users", "GET /observability", ...]
+  }
+
+Step 3: 对比角色集 + 提升逻辑 + 路由-端点映射
+  - 前端 elevation 缺 operator 但后端有 → BLOCKED（operator 用户在前端被挡）
+  - 后端存在窄检查 `role == "admin"` 遗漏 super_admin → BLOCKED
+  - 前端 blocked_routes 对应的后端 protected_endpoints 角色要求不一致 → BLOCKED
+```
+
+**反例（复盘实证）**：
+```
+前端 effectiveRole:            后端 deps.py:
+  solo admin → super_admin       solo admin   → owner
+  (solo operator 无提升)         solo operator → owner  ← 前端缺失
+                                 
+前端分散检查:                   后端分散检查:
+  role !== "admin" &&            role == "admin"           ← 窄检查，block super_admin
+  role !== "super_admin"         role == "admin"           ← 另一处同样问题
+
+→ operator 用户：后端视为 owner，前端视为普通用户 → 被挡在管理员页面外
+→ super_admin 用户：后端窄检查不识别 → 被挡在 /users 和 /observability API 外
+```
+
+**输出**：`.csp/artifacts/verify/permission-cross-check-{version}.md`（角色矩阵 + 提升规则对比 + 受影响的端点/路由 + 裁决）
 
 ---
 
 ## Phase TB：测试依据提取（Test Basis）
 
 > **强制前置**：按 `[[workflow:csp-knowledge-hub]]` 四层入口定位项目真实的 PRD/Spec/TMS/测试根；在写用例前明确"测什么"和"凭什么判过"。读取 `.csp/findings-baseline.json` 只为理解历史违规豁免，不把它当 OPEN finding 总账。缓存指标只供参考，本次门禁须重新运行。
+>
+> **双重真相源**：TB 从两个方向提取测试基线——① Spec（设计意图）② T0 代码扫描结果（事实调用）。T0-6 产出的前端 API 调用清单 + T0-5 产出的模块模式偏离项 + T0-7 产出的 Schema 不一致项 + T0-8 产出的权限逻辑不对称项 → 直接补入测试范围。Spec 没写但代码调了的端点，照样进用例；Spec 写了对的字段名但代码用错了，照样进修复列表。
 
 ### TB.1 从 Spec 提取测试基线
 
@@ -163,11 +435,23 @@ PRD Features + AC + Spec 可测试性点 ──→ 测试依据提取 ──→ 
 
 | 维度 | 测什么 | 怎么判过 |
 |------|--------|---------|
+| **端点存在性** 🔴 | 所有已注册路由是否能被正常访问？前端调用的每个端点是否都有对应的后端路由？ | T0-6 契约检查的静态结果 + 动态探测：每个路由至少返回非 404（未认证的 401/403 算存在，404 才算缺失） |
 | 功能正确性 | 有效输入→正确响应+DB 写入 | 响应结构/状态码/字段值与 Spec 一致 |
 | 参数校验 | 边界/无效/缺失参数→明确错误码 | 错误码与 Spec 一致，不泄漏敏感信息 |
 | 认证授权 | 无 token/过期/权限不足→401/403 | 未授权不可访问，RBAC 边界正确 |
 | 数据一致性 | 操作前后 DB 状态一致 | DB 行数/字段/关联正确，失败回滚完整 |
 | 幂等性 | 同请求两次→结果一致 | 无重复扣款/重复创建 |
+
+### TI.1.1 路由全覆盖探活（Route Sweep）
+
+> "只测 Spec 列出的端点"是 API 测试最常见的盲区——未被 Spec 记录的端点默默断裂，直到前端调用 404 才发现。
+
+**执行**：
+1. 从后端框架的 route registry 提取所有已注册路由（不是从 Spec，是从代码）
+2. 对每个路由发一个合法度最低但语法正确的请求（头/参数/body 可按 Spec 补全，也可以是最小合法 payload）
+3. 任何返回 404 的路由 → BLOCKED，附路由注册位置和请求证据
+4. 任何返回 500 的路由 → BLOCKED，附 traceback
+5. 将路由清单与 T0-6 前端调用清单交叉比对——前端调用中有但路由清单中没有的 → BLOCKED
 
 ### TI.2 跨层往返测试
 
@@ -239,8 +523,8 @@ E2E 测试必须覆盖前端真实交互——不仅仅验证"页面打开展示
 
 - 有 DB 变更 → DB schema 对齐 + migration chain 验证
 - 有新 API 端点 → 鉴权/越权 + 前端消费者检查 + OpenAPI 同步
-- Agent 生成新文件（.tsx/.ts/.py/.css）→ 逐文件 import 路径 resolve + 运行 type-check/build
-- 样式文件变更 → 跑一次完整 build
+- Agent 生成新文件（.tsx/.ts/.py/.css）→ 逐文件 import 路径 resolve + 运行框架 build（不是 tsc，见 T0）
+- 样式文件变更 → 跑一次框架完整 build（不是 lint，不是 tsc——CSS parse error 在 build 时才暴露）
 - 代码结构变更（模块 rename/delete/route 迁移）→ `grep -r <old_name> tests/`，断裂 import 必须同步修复
 
 ---
@@ -311,7 +595,7 @@ E2E 测试必须覆盖前端真实交互——不仅仅验证"页面打开展示
 
 | Gate | 条件 | 不通过→ |
 |------|------|---------|
-| **代码门控** | Lint + TypeCheck + Build exit 0（**HARD BLOCK — 不得跳过**） | 阻塞 merge，回 05。Agent 写文件后已执行写后验证（见 develop pipeline 05 写后纪律），此处是最终确认 |
+| **代码门控** | Lint + TypeCheck + **框架 Build** exit 0（**HARD BLOCK — 不得跳过**）。框架项目禁止以 `tsc --noEmit` 替代 `next build` / `vite build` 等框架实际构建命令——`tsc` 不验证 CSS/模块 resolve/框架管线（详见 T0.2） | 阻塞 merge，回 05。Agent 写文件后已执行写后验证（见 develop pipeline 05 写后纪律），此处是最终确认 |
 | **Tag 前置门控** | G-11: 五项全绿（ruff + mypy + pytest + vitest + tsc）→ 允许 `git tag -a` | 任一项 non-zero → BLOCKED，修到全绿再 tag。V-03: 每条声明的 exit code 必须附带证据 |
 | **双真相源对账** | V-01: git tag ↔ lifecycle-state 交叉验证 | tag 存在 + state 未 done → 以 tag 为准回写；state done + tag 不存在 → BLOCKED |
 | **产物完整性** | V-02: .csp/specs/{version}/ + .csp/tasks/{version}/ + gate 证据非空 | 空目录 → BLOCKED，回对应阶段补齐 |
@@ -434,13 +718,18 @@ E2E 测试必须覆盖前端真实交互——不仅仅验证"页面打开展示
 | 上线不冒烟 | 部署完就算上线 | 生产环境关键路径冒烟 + DB 迁移确认 |
 | 漏测不补回归 | 线上 bug 修完不加回归测试 | 每个线上 bug → 至少 1 条回归用例 |
 | 📋 已知但不修 | finding 标"已知/之前就这样"然后留着 | 要么 closed / BLOCKED / deferred。没有"📋 已知"状态 |
-| grep 当验证 | 写完代码 grep 到 import 行就算通过 | 必须跑 type-check + build |
-| Build 后补 | "CI 挂了下次再修" / "先 push，CI 会告诉我哪里错了" | Agent 写文件时就该跑 build——本地验证成本远低于 CI 反馈延迟 |
+| grep 当验证 | 写完代码 grep 到 import 行就算通过 | 必须跑框架 build（有框架时）或 tsc/type-check（无框架时）——T0 阶段已明确项目实际的验证命令 |
+| Build 后补 | "CI 挂了下次再修" / "先 push，CI 会告诉我哪里错了" | Agent 写文件时就该跑框架 build——本地验证成本远低于 CI 反馈延迟。有框架时跑 `next build` / `vite build`，不是 `tsc` |
 | 模块删了测试留着 | `git rm audit_v337.py` 但 `test_v337_smoke.py` 还 import 它 | G-10: rename/delete 后 `grep -r <old_name> tests/`，断裂 import 必须同步修复或删除测试 |
 | 计数断言腐烂 | sidebar 从 6 sections 改为 5，测试还 `expect(6)` | T-01: 结构变更后 `grep -r "expect.*<N>" tests/`，所有计数断言同步更新 |
 | Tag 打了门控没跑 | v6.64.0 有 tag 但 mypy 报 4 条错误 | G-11: 五项全绿才允许 `git tag -a`——缺一项即 BLOCKED |
+| **tsc 替代框架 build** | `tsc --noEmit` pass 但 `next build` / `vite build` 炸——CSS parse error、`@import` 路径 resolve 失败在 tsc 阶段静默通过 | 带框架的前端项目禁止以 `tsc` 替代框架 build。T0 阶段先跑框架 build，pass 了才进测试——`tsc` 不验证 CSS/模块 resolve/框架管线（详见 T0.2） |
 | **精确计数断言** | `expect(items).toHaveLength(23)` / `expect(6)`——任何结构增量都破坏 | 禁止精确数字等于断言。改用 `toContain()`（存在性）/ `toBeGreaterThanOrEqual()`（防止意外删除）/ 快照测试 |
 | **DB migration 未实跑** | migration chain 的 `down_revision` 只在 AST 验证，未在干净 DB 实跑 `alembic upgrade head` | 每个版本完成后在 SQLite in-memory 上跑 `alembic upgrade head && alembic downgrade base`——FK 引用/表冲突/索引名冲突在实跑时才暴露 |
+| **Spec 是测试唯一真相源** | 测试用例全部从 Spec 推导，Spec 漏写了端点 → 测试全绿但端点 404 | Spec 不是唯一真相源——代码中的 API 调用也是事实需求。T0-6 前后端契约检查（静态扫描前端 API 调用 vs 后端路由）不受 Spec 完整性限制 |
+| **兄弟模块不对称不报警** | `daily_digest.py` 和 `viral_chase.py` 都有 POST + GET，但 `news_radar.py` 只有 GET——没人对比兄弟文件结构 | T0-5 模块模式完整性检查——同级模块方法矩阵对比，偏离项标记 BLOCKED 或 WARNING |
+| **前后端字段名不一致** | 前端定义 `overall_score: number`，后端返回 `total`，tsc 通过、请求 200，但 `undefined.toFixed(1)` 运行时炸 | T0-7 API 响应 Schema 一致性检查——对比前端 TypeScript 接口 vs 后端返回字段，不匹配 → BLOCKED |
+| **前后端权限逻辑漂移** | 后端 deps.py 把个体 operator 提升为 owner，前端 effectiveRole 只提升 admin——operator 用户被前端挡在门外。后端散落 `role == "admin"` 窄检查遗漏 super_admin | T0-8 权限逻辑交叉检查——提取前后端的角色集/提升规则/受保护端点，不对称 → BLOCKED |
 
 ---
 
@@ -479,6 +768,8 @@ Pipeline S6 质量门控                   测试流程对应 Phase
 ──────────────────                    ─────────────────
 Check 1: 测试 (verify-phase)    ←───  Phase TU + TI + TE（全部测试跑通）
 Check 1.5: Backend API 测试     ←───  Phase TI（API 测试全绿）
+Check 3: Build                  ←───  Phase T0（框架 build 通过，不是 tsc）
+Check 4: TypeCheck              ←───  Phase T0（类型检查通过）
 Check 5: AC 逐条演示             ←───  Phase TD 追溯矩阵（AC→用例→通过）
 Check 5.5a: 无障碍审计          ←───  Phase TP（a11y-testing）
 Check 5.5b: 前端性能            ←───  Phase TP（frontend-performance）
@@ -496,9 +787,9 @@ Check 5.10: 后端性能             ←───  Phase TP（backend-performanc
 
 ---
 
-按依据提取 → 用例设计 → 分层实施 → 质量门控 → 上线验证链执行。
+按预检 → 依据提取 → 用例设计 → 分层实施 → 质量门控 → 上线验证链执行。
 
-**协作时序**：规划产出 Spec → Test Pipeline TB 提取依据 + TD 设计用例 → 05 TDD 同步产出测试代码 → 06 门控验证。
+**协作时序**：规划产出 Spec → T0 预检（框架 build 通过）→ Test Pipeline TB 提取依据 + TD 设计用例 → 05 TDD 同步产出测试代码 → 06 门控验证。
 
 **方向审查**：产品定位/UX/业务价值/技术可行性等维度的审查请使用 `[[prompts/000-product-review_csp.md]]`。
 
@@ -517,8 +808,9 @@ AI 自主完成，每个阶段按进度条播报，全部完成后输出总测�
   │     审查"做的东西对吗"——方向/体验/业务/技术/风险/数据/长期
   │
   ├──→ 000-test_pipeline_csp.md（本文件）
-  │     测试 Pipeline: TB→TD→TU→TI→TE→TV→TP→TSEC→TQ
-  │     测试"做对了吗"——Spec → 用例 → 分层实施 → 门控
+  │     测试 Pipeline: T0→TB→TD→TU→TI→TE→TV→TP→TSEC→TQ
+  │     测试"做对了吗"——代码事实 + Spec → 用例 → 分层实施 → 门控
+  │     T0 阶段不依赖 Spec：前后端契约检查 + 模式完整性 + 框架 Build
   │
   └──→ 000-develop_pipeline_csp.md
          开发 Pipeline: 读任务清单 → 05 实施 → 06 门控+发布 → 07 复盘

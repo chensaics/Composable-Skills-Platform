@@ -488,6 +488,268 @@ scripts = [
 1. PR 涉及 schema/model/API/frontend 任一文件 → reviewer 必须确认其余三层对应变更存在
 2. 缺失对应层变更 → BLOCKING finding，注明缺失哪一层
 
+### G-16: API Response Field Sync — 前后端响应字段同步（CRITICAL）
+
+**触发**：后端修改 API 响应 shape（新增/重命名/删除字段、改类型）。
+
+**规则**：后端修改 API 响应字段后，**同一次 commit 必须同步更新前端 TypeScript 接口/类型定义**。禁止"后端改字段，前端下个 PR 再跟"——两 commit 之间前端类型已过时。
+
+**为什么 tsc/build/单元测试都抓不住**（复盘实证）：
+- 前端定义 `interface TitleScore { overall_score: number }`，后端返回 `{ total: 85.5 }`
+- `tsc --noEmit` 通过（interface 语法正确，`score.overall_score` 类型推断为 number）
+- 框架 build 通过（CSS/模块 resolve 无问题）
+- 单元测试通过（mock 数据用了相同的 interface）
+- 但运行时：`score.overall_score.toFixed(1)` → `undefined.toFixed(1)` → **TypeError**
+
+**防御**：
+- 运行时：API 响应消费处使用可选链 `score?.overall_score?.toFixed(1) ?? '--'`
+- 静态检查：T0-7 阶段对比前端 TS 接口字段 vs 后端 handler 返回字段
+
+### G-17: Permission Logic Single-Source — 权限逻辑单源原则（CRITICAL）
+
+**触发**：前后端各自实现了角色判断/权限校验。
+
+**规则**：权限角色定义和提升规则必须有**单一来源**。禁止前后端各自独立维护——前后端对"operator 算不算管理员"给出不同答案只是时间问题。
+
+**反例**（复盘实证）：
+- 后端 deps.py 提升规则：`admin → owner, operator → owner`
+- 前端 effectiveRole 提升规则：`admin → super_admin`（**缺 operator**）
+- 后端散落 `role == "admin"` 窄检查（**遗漏 super_admin**）
+- → operator 用户：后端视为 owner，前端视为普通用户 → 被挡在管理功能外
+- → super_admin 用户：后端窄检查不识别 → 被挡在 /users 和 /observability API 外
+
+**正确模式**：从共享常量/配置文件导出角色枚举和提升规则，前后端共同引用：
+```typescript
+// shared/constants/roles.ts
+export const ROLE_HIERARCHY = {
+  owner: 100, super_admin: 90, admin: 80, operator: 50, member: 10,
+} as const;
+export const SOLO_USER_ELEVATION = {
+  admin: 'owner', operator: 'owner',
+} as const;
+```
+
+### G-18: File Size Budget — 文件大小预算（CRITICAL）
+
+**触发**：向任何已超过 500 行的文件中添加代码。
+
+**规则**：文件超过 500 行后，**先拆分再添加**——禁止让 God Module 继续膨胀。所有新增逻辑必须放入新文件/新模块，然后从原文件 import 或注册。
+
+**为什么 God Module 会长大**（复盘实证）：
+- `harness/loop/__init__.py` 审计时 1180 行 → 后续迭代 1499 行（+27%）
+- `gateway/startup/__init__.py` 审计时 1017 行 → 后续迭代 1255 行（+23%）
+- Agent 被要求"加一个新功能到 loop 里"→ 自然地在 `__init__.py` 末尾追加，不做拆分
+- 不是因为 Agent "不会写代码"——是因为没有被告知"500 行是硬上限"
+
+**执行**：
+```bash
+# 添加代码前检查目标文件大小
+wc -l <target_file>
+# > 500 → 先拆再写；≤ 500 → 可追加但要在 commit message 中标注当前行数
+```
+
+**G-18 本身不超过 500 行的例外**：纯配置/声明式文件（`settings.py`、`constants.ts`、`routes.ts`）不受限制——它们的行数增长是声明式自然增长，不是逻辑耦合。
+
+### G-19: Architecture Layer Enforcement — 分层架构强制（CRITICAL）
+
+**触发**：在 REST/handler/controller 层新增代码，需要访问 domain 对象（agent/memory/业务实体）。
+
+**规则**：REST/handler 层 **禁止直接导入 Domain 对象**。中间必须有 Service 层：
+```
+REST/handler  →  Service（业务编排/校验/事务管理）→ Domain（纯业务逻辑）
+```
+
+**为什么直接穿层会导致架构腐烂**（复盘实证）：
+- 20+ 个 REST 模块中仅 3 个有中间 service 层，其余从 `maysii.agents.*` / `maysii.memory.*` 直接导入
+- 审计标记 H-01，至今核心路径未改造
+- 后果：REST 与 Domain 双向耦合，无法独立演化，也无法提供传输无关的校验逻辑
+
+**铁律**：
+- REST handler 只做三件事：参数解析 → 调用 Service → 构造 HTTP 响应
+- Service 负责：业务规则编排、事务边界、跨域协调
+- Domain 负责：纯业务逻辑、不感知 HTTP/传输层
+
+**检查**（提交前）：
+```bash
+# handler 文件不应直接 import domain 模块
+grep -rn "from \.\.domain\|from maysii\.agents\|from maysii\.memory" gateway/rest/
+# 命中 → BLOCKED，必须有 service 层
+```
+
+### G-20: Config Fail-Loud — 配置失败即报错（CRITICAL）
+
+**触发**：新增配置项、配置文件加载逻辑、或 startup hook。
+
+**规则**：关键配置缺失时 **必须 raise / 拒绝启动**，禁止静默降级到默认值。`bare except` 吞错而不重新抛出 → BLOCKED。
+
+**为什么静默降级是最隐蔽的故障模式**（复盘实证）：
+- `config/io.py:42`：配置文件不存在时返回全默认值 Config
+- 117+ 个配置字段标记 `Field(None)`
+- startup 中 29 处 `bare except: pass`（审计时 25 处，还在增长）
+- 后果：配置文件丢失/误删 → 系统静默以降级配置运行 → 无告警、无拒绝启动 → /health 显示 OK
+
+**铁律**：
+- 配置项非 Optional → 缺失时 raise `ConfigurationError`
+- Bare except **必须包含** `logger.error` + `raise`（或系统级 fail-fast），禁止 `except: pass`
+- 启动钩子失败 → 记录失败原因 + 拒绝启动，禁止静默跳过
+
+**检查**：
+```bash
+# 检测裸 except 吞错
+grep -rn "except Exception:" --include="*.py" | grep -v "raise\|logger\.error\|logger\.exception"
+# 命中 → WARNING（需人工确认是否为有意降级）
+```
+
+### G-21: State Persistence for New Stateful Components — 有状态组件持久化检查
+
+**触发**：创建任何持有运行时状态的组件（scheduler/cache/queue/session/状态机）。
+
+**规则**：任何持有用户可感知状态的组件，必须在创建时文档化其持久化策略。**"内存态即状态"不是策略**——重启丢数据是风险，不是设计选择。
+
+**检查矩阵**：
+
+| 组件类型 | 必须回答 | 如果答案是"不持久化" |
+|---------|---------|-------------------|
+| Scheduler/定时任务 | 重启后任务会丢失吗？| 标记为 `persistence: none` + 注明容忍度 |
+| 会话/用户状态 | 重启后用户需要重新登录/重新操作吗？| 标记为 `persistence: none` + 注明 UX 影响 |
+| 消息队列/Delivery | 崩溃时未投递消息会丢失吗？| 必须持久化——消息丢失不可接受 |
+
+**反例**（复盘实证）：
+- APScheduler `AsyncIOScheduler`（内存态，无 `SQLAlchemyJobStore`）→ 重启丢所有定时任务
+- CollaborationEngine 会话 `dict`（内存态）→ 多实例不共享
+- Delivery 队列 `asyncio.Queue`（内存态）→ 崩溃即丢消息
+
+### G-22: Observability Opt-Out, Not Opt-In — 可观测性默认开启
+
+**触发**：新增任何运行时代码路径（API 端点/后台任务/定时任务/消息消费者）。
+
+**规则**：新增运行时代码路径必须默认产出可观测信号（结构化日志/链路 span/关键指标至少其一）。关闭可观测性是**显式的运维决策**，不是 Agent 创建组件时的默认行为。
+
+**为什么默认关闭会导致生产盲区**（复盘实证）：
+- `observability/tracer.py` 默认 `enabled=False`——生产环境需要运维显式设置环境变量 + 部署 Collector
+- 后果：开发环境一切正常，生产环境诊断等于黑盒——无 trace、无 span、无关键路径指标
+
+**Agent 创建组件时的最低要求**：
+- 每个新的 API 端点 → 至少一条结构化日志（含 correlation_id）
+- 每个新的后台任务 → 至少一个 span + 完成/失败日志
+- 可观测性基础设施（tracer/metrics exporter）→ 默认 enabled=True，通过环境变量 opt-out
+
+**检查**：
+```bash
+# 新增 API 文件是否有关键日志
+git diff --cached --name-only | grep "api\|router\|handler" | while read f; do
+  grep -q "logger\." "$f" || echo "WARNING: $f — 无日志输出"
+done
+```
+
+### G-23: Version Checkpoint Sync — 版本同步门控（CRITICAL）
+
+**触发**：版本发布（`git tag -a vX.Y.Z` 或 06 done）。
+
+**规则**：打 annotated tag 后，以下文件必须**同 commit 同步**更新到当前版本号：
+- `.csp/lifecycle-state.json`（运行时真相）
+- `.csp/AGENTS.md`（Agent 配置）
+- `CHANGELOG.md`（发布记录）
+
+**为什么版本漂移是系统性故障**（复盘实证）：
+- AGENTS.md 停留在 v7.68.0，实际版本已到 v7.90.0——落后 22 个版本
+- lifecycle-state.json 停留在 v7.76.0——落后 14 个版本
+- 后果：新 Agent 读取过时配置，按 22 个版本前的规则执行
+
+**检查**（06 done 后、push 前）：
+```bash
+# 三项版本号必须一致
+tag_ver=$(git describe --tags --abbrev=0)
+lifecycle_ver=$(jq -r '.current_version' .csp/lifecycle-state.json)
+agents_ver=$(grep 'version:' .csp/AGENTS.md | head -1 | grep -oP 'v?\d+\.\d+\.\d+')
+# 不一致 → BLOCKED，同步后再 push
+```
+
+### G-24: Index Consistency — 索引一致性（CRITICAL）
+
+**触发**：新增/重命名/删除 CSP 模块（PMS/CMS/TMS 任一条目）。
+
+**规则**：任何模块变更必须在**同 commit** 更新对应索引文件：
+- PMS（项目模块系统）：新增模块 → `INDEX.md` 追加条目 + 更新模块计数
+- CMS（内容管理系统）：蒸馏产出 → 更新对应 M* 状态标记
+- TMS（任务管理系统）：新增任务 → `TASK-INDEX.md` 追加条目
+
+**为什么索引漂移导致"孤儿条目"**（复盘实证）：
+- `audit-and-dsr` 模块已存在但不在 PMS 索引中（孤儿）
+- `M7.1-test-strategy` 任务已产出但不在 TMS 索引中（遗漏）
+- 后果：下游流程按索引遍历 → 孤儿模块不被发现、不被测试、不被维护
+
+**检查**：
+```bash
+# PMS：对比 modules/ 目录 vs INDEX.md 条目
+diff <(ls -d modules/*/ | xargs -n1 basename | sort) \
+     <(grep '^- \[' INDEX.md | grep -oP '\[.*?\]' | tr -d '[]' | sort)
+# 文件夹存在但索引缺失 → BLOCKED
+```
+
+### G-24: Index Consistency — 索引一致性
+
+**触发**：创建新版本 spec/task/dev-log/release-notes 后。
+
+**规则**：新版本产物产出后，旧版本必须在**同一 checkpoint commit 或下一 commit** 中归档：
+```
+.csp/specs/v7.90.0/     ← 新版本 spec（当前工作区）
+.csp/specs/archive/     ← v7.89.0 及之前的 spec（已归档，只读）
+```
+
+**为什么旧文件堆积会腐蚀可维护性**（复盘实证）：
+- `.csp/specs/` 下堆积 39 个版本目录，`.csp/tasks/` 下 21 个
+- 归档前无人知道哪些是"当前有效"、哪些是"历史只读"
+- 后果：Agent 检索时需遍历全部目录，读取过时 spec 的概率随版本数线性增长
+
+**归档判断**：
+- spec/task 版本号 < current_version → 可归档
+- dev-log 超过 30 天未更新 → 可归档
+- release-notes 对应版本已 superseded → 可归档
+
+**红线**：不得在有活跃引用的文件上直接归档——先检查 `grep -r "<file_path>" .csp/` 确认无活跃引用。
+
+### G-25: Documentation Lifecycle — 文档归档纪律
+
+**触发**：新增/重命名/删除任何被索引追踪的实体（PMS 模块/CMS 组件/TMS 任务/文档）。
+
+**规则**：实体变更时，对应的 index 文件必须在**同一 commit** 中更新：
+- 新增模块 → PMS index +1
+- 删除模块 → PMS index -1 + 标注废弃原因
+- 新增任务 → TMS index +1
+- 重命名 → index 中更新名称 + grep 所有引用同步更新
+
+**检查**（提交前）：
+```bash
+# 新增了模块但 index 没更新？
+git diff --cached --name-only | grep "modules/" | while read f; do
+  module_name=$(echo "$f" | cut -d'/' -f2)
+  grep -q "$module_name" INDEX.md || echo "BLOCKED: $module_name not in index"
+done
+```
+
+### G-26: Build Artifact Hygiene — 构建产物卫生
+
+**触发**：任何时候。这是持续性的卫生规则，不是 checkpoint 规则。
+
+**规则**：构建缓存和测试输出目录 **必须在 `.gitignore` 中**，Agent **不得提交** 以下目录：
+- `.mypy_cache/` `.ruff_cache/` `.pytest_cache/` — 类型/lint/测试缓存
+- `.coverage` `htmlcov/` — 覆盖率输出
+- `playwright-report/` `test-results/` — 浏览器测试输出
+- `node_modules/` `.venv/` `__pycache__/` — 依赖和编译缓存
+
+**为什么缓存进入仓库会滚雪球**（复盘实证）：
+- `.mypy_cache/` 548MB 被提交进仓库——每次 CI 重建都会重新生成，但 .git 历史永久保留了这些二进制 blob
+- 后果：clone 时间随缓存提交次数线性增长，且 diff 中充斥不可读的二进制变更
+
+**检查**：
+```bash
+# .gitignore 是否覆盖了所有缓存目录
+for dir in .mypy_cache .ruff_cache .pytest_cache .coverage playwright-report; do
+  grep -q "^$dir" .gitignore || echo "MISSING: $dir not in .gitignore"
+done
+```
+
 ## Comments & Documentation
 
 ### When to Comment

@@ -86,6 +86,25 @@ grep "prd_depth: engineering" docs/prd/PRD-{version-slug}.md
 
 **Agent 写后验证**：遵循 [[G-13 写后验证覆盖 import 可达性]]，lint/format 通过不足够——必须 import 能 resolve。
 
+**API 响应类型同步规则**（防止字段名漂移——来自复盘：前端 `overall_score` ↔ 后端 `total`）：
+- 后端修改 API 响应字段（新增/重命名/删除/改类型）→ **同一次 commit 必须同步更新前端对应的 TypeScript 接口/类型定义**
+- 前端定义 `interface TitleScore { overall_score: number }` 但后端返回 `{ total: 85.5 }` → tsc 不报错（类型定义本身语法正确），build 不报错，运行时 `undefined.toFixed(1)` → TypeError
+- **预防**：
+  ```bash
+  # 检测前端 API 响应类型与后端 handler 返回字段的一致性
+  # T0-7 阶段执行，但 Agent 写代码时应有意识
+  ```
+- **运行时防御**：API 响应消费处使用可选链 `score?.overall_score?.toFixed(1) ?? '--'`，或使用 zod/yup schema 校验响应形状
+
+**前后端权限逻辑单源原则**（防止角色集漂移——来自复盘：后端提升 operator，前端不提升）：
+- 权限角色定义必须有单一来源。如果后端 `deps.py` 定义了个体用户的角色提升规则（`admin → owner, operator → owner`），前端 `effectiveRole` 必须与之一致
+- 禁止前后端各自独立维护角色判断逻辑——漂移是时间问题
+- **模式**：从共享常量/配置文件导出角色枚举和提升规则，前后端共同引用
+- **静态检查**：
+  ```bash
+  # T0-8 阶段：提取前端 auth guard + 后端 permission decorator 的角色集，diff 不对称 → BLOCKED
+  ```
+
 **API Registry 路由规则**（防止重复注册/遗漏注册——来自复盘因果链 1+3）：
 - 新 router **只进一个** registry 文件。项目有多个 registry 时，逐版本开发期间一律进 `recent_features.py`（或项目约定的标准入口）。除非项目有明确的**域→registry 映射表**（如 `ai_intelligence.py: AI domain / recent_features.py: recent features`），否则 Agent 不自行判断"这个功能属于哪个域"
 - 创建 API 文件**同一次修改必须包含注册**——遵循 [[G-15 新模块创建必附带接入点注册]]。Agent 创建 `api/v1/xxx.py` 后必须同步修改 registry 的 `include_router` 行
@@ -162,6 +181,18 @@ python3 scripts/router_registry_check.py
   Check 5.13: 审计 findings 闭合 → P0 audit finding = 0（全部 closed，附 fix commit 证据）；P1 > 3 条同 P0 阻断
   Check 5.14: 门控合规审计 → [[skill:csp-gate-compliance]] — 上一版 gate snapshot 是否 BLOCKED 且无修复记录即 shipped？gate 证据是否来自当前 commit？中间版本是否缺 gate 记录？有违规 → 不打 tag，先闭合
   Check 5.15: 路由完整性 → `assert_no_duplicate_routes()` exit 0（无重复注册）+ `python3 scripts/router_registry_check.py` exit 0（无孤儿 API 文件）
+  Check 5.16: 前后端 API 契约交叉验证 → `[[prompts/000-test_pipeline_csp.md]]` T0-6（静态扫描前端 API 调用 vs 后端已注册路由，前端调用但后端无匹配 → BLOCKED）
+  Check 5.17: API 响应 Schema 一致性 → `[[prompts/000-test_pipeline_csp.md]]` T0-7（前端 TypeScript 接口字段 vs 后端返回字段对比，字段名/类型不一致 → BLOCKED）
+  Check 5.18: 前后端权限逻辑一致性 → `[[prompts/000-test_pipeline_csp.md]]` T0-8（前后端角色集/提升规则/受保护端点对比，不对称 → BLOCKED）
+  Check 5.19: 文件大小预算 → G-18（向 >500 行文件追加代码 → 先拆再写。纯配置/声明式文件例外）
+  Check 5.20: 分层架构 → G-19（Transport handler 禁止直接 import Domain 模块。必须有 Service 层）
+  Check 5.21: 配置 Fail-Loud → G-20（关键配置缺失必须 raise。Bare except: pass → BLOCKED）
+  Check 5.22: 有状态组件持久化 → G-21（新增 scheduler/cache/queue/session 必须文档化持久化策略）
+  Check 5.23: 可观测性 → G-22（新增运行时路径默认产出日志/span/metric。关闭是运维决策，不是 Agent 默认）
+  Check 5.24: 版本同步门控 → G-23（git tag 后，lifecycle-state.json + AGENTS.md + CHANGELOG.md 三项版本号一致）
+  Check 5.25: 索引一致性 → G-24（新增/删除/重命名模块、任务、文档 → 对应 index 同 commit 更新）
+  Check 5.26: 文档归档 → G-25（新版本 spec/task 产出 → 旧版本入 archive；偏差超 3 版本 → BLOCKED）
+  Check 5.27: 构建产物卫生 → G-26（缓存/测试输出目录必须在 .gitignore；Agent 不得提交 .mypy_cache 等）
   （工具链不可用 = BLOCKED，不得用 grep/review 替代动态门控）
 - 运行环境先探测实际服务/启动命令、端口身份和可用凭据；按项目授权启动并探活，不默认 Compose、npm 或固定重试次数。视觉/性能/API 文档动态检查工具不可用时标未执行及解除条件，不能用静态 grep 冒充动态验证。
 - S7 审查无 CRITICAL → [[workflow:csp-code-review]] + [[pattern:csp-santa-method]]（关键模块双审）

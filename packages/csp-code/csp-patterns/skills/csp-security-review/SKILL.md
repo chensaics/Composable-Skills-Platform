@@ -39,6 +39,28 @@ role: specialist
 | **D**enial of Service (拒绝服务) | 什么能压垮系统? | 限流、队列、自动扩缩容 |
 | **E**levation of Privilege (提权) | 普通用户能成为管理员吗? | 最小权限、输入验证、沙箱 |
 
+## Authorization Drift Detection — 前后端权限逻辑交叉验证（T0-8）
+
+> STRIDE 威胁建模之外，必须验证前后端授权逻辑一致。前端 role guard 和后端 permission decorator 的漂移是反复出现的缺陷模式。
+
+### 交叉验证步骤
+
+1. **提取前端权限边界**：扫描所有 `role !== "admin"` / `requireRole([])` / `effectiveRole` 提升逻辑 → 输出 `{roles, elevation, blocked_routes}`
+2. **提取后端权限边界**：扫描所有 `@require_role()` / `Depends(get_current_user)` / `role == "admin"` 窄检查 → 输出 `{roles, elevation, protected_endpoints}`
+3. **Diff 裁决**：
+   - 角色集不对称 → **BLOCKED**（前后端对"有哪些角色"理解不同）
+   - 提升规则不对称 → **BLOCKED**（如后端提升 operator，前端只提升 admin → operator 用户被挡）
+   - 窄检查遗漏 → **BLOCKED**（`role == "admin"` 不识别 super_admin）
+   - 受保护端点 vs 受保护路由不一致 → **BLOCKED**
+
+### 复盘实证（H2 2026）
+
+| 缺陷 | 症状 | 根因 |
+|------|------|------|
+| Solo user 提升漂移 | operator 用户被前端挡在管理功能外 | 后端提升 operator→owner，前端只提升 admin |
+| 窄角色检查 | super_admin 被挡在 /users API 外 | `role == "admin"` 不识别 super_admin |
+| 散落权限逻辑 | 3 个文件各有一套 admin 判断 | 无统一 auth module |
+
 ### 威胁建模输出模板
 
 ```markdown
