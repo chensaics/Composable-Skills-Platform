@@ -160,3 +160,13 @@
 - 上游：`07` 复盘 findings / `csp-product-pulse` 体验信号 / 用户反馈 → 本流程输入。
 - 下游：本流程产出 → `[[workflow:csp-roadmap-planner]]` → Phase 6 版本主题 → **Phase 7 集成必要性审视（self-critique，裁决是否真纳入项目系统）** → `01` PRD → …
 - 同级：`csp-competitive-analysis` / `csp-product-research` 的外部对标可并入角度 J。
+
+### 产物 Freshness 检查（借鉴 pm-kit 跨轮协议）
+
+审计 findings 回流 roadmap 前，必须检查产物的时效性，防止基于过时数据做规划：
+
+- **审计报告 freshness**：每条 finding 标注 `observed_at`（审计时刻的 git HEAD）+ `source_commit`
+- **回流前新鲜度核对**：若距离审计 >1 个 MINOR 版本或 `HEAD` 已变更 → 审计报告标 `needs_review`，不直接作为本轮规划输入，先确认 finding 是否仍然成立
+- **旧报告处置**：旧审计报告保留作历史参照，`superseded_by` 指向更新版本，不做本轮规划输入
+- **规则版本关联**：每条回流 finding 标注依赖的规则版本（`rule_id@revision`）；规则变更后相关 finding 自动标 `freshness=needs_review`
+- **复查闭环**：`needs_review` 的 finding 在复查确认后恢复 `current`，复查记录追加到审计报告末尾

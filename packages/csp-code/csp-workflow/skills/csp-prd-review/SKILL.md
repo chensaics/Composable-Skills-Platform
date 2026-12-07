@@ -418,3 +418,86 @@ Never write review artifacts to the repo root.
 | Inventing a business rule to fill a gap | The invention gets built and ships wrong | Ask the question; tag it `dependency` or `data` |
 | Reporting 40 equal-weight findings | Everything is critical, so nothing is | Rank by severity; show CRITICAL/HIGH, collapse the rest |
 | Passing a doc because the team is in a hurry | The cost moves downstream and multiplies | Give the honest grade plus the fastest path to 合格 |
+
+---
+
+## Mode D — 13-Dimension Structured Review（借鉴 pm-kit make-prd Step 3）
+
+When the PRD needs deep, dimension-by-dimension product review beyond scoring or auditing.
+This mode answers "is this PRD complete and correct across all product-quality dimensions" —
+it is the most comprehensive review mode, designed for formal pre-development gates.
+
+### 13 Review Dimensions
+
+| # | Dimension | Core Check |
+|---|-----------|-----------|
+| D01 | 业务分析与场景 | Does the problem statement include user / scenario / observable impact? |
+| D02 | 定位与商业分析 | Is the product positioning clear? Is business value quantifiable? |
+| D03 | MVP 策略与演进 | Is the version scope reasonable? Are exclusions explicit? |
+| D04 | 架构设计质量 | Are module boundaries clear? Are dependencies defined? |
+| D05 | 数据建模质量 | Are entities / fields / constraints complete? |
+| D06 | 流程与角色设计 | Are main flows / branches / role permissions covered? |
+| D07 | 交互设计质量 | Are states covered (loading/empty/error/success/disabled)? Is UX consistent? |
+| D08 | 异常处理与健壮性 | Are error scenarios / recovery paths / degradation strategies defined? |
+| D09 | 数据埋点 | Are metric definitions / event specs / data sources specified? |
+| D10 | 运营与效果跟踪 | Is the release strategy / gradual rollout / monitoring plan defined? |
+| D11 | 文档结构完整性 | Are chapters / numbering / cross-references consistent? |
+| D12 | 产品定型适配 | Is the product-type × business-attribute alignment correct? |
+| D13 | AI 功能设计（按需） | If PRD includes AI features: are AI-specific concerns addressed (prompt design, fallback, evaluation)? |
+
+### Mode D Process
+
+1. **Quick read** — read the entire PRD once to form an overall impression
+2. **R1-R8 critical risk sweep** — check 8 critical risk items (方案污染 / 依赖否认 / 验收模糊 / 边界缺失 / 无排除项 / 无成功指标 / 无假设声明 / 排期幻想). Flag but do NOT interrupt — continue through all dimensions
+3. **Dimension-by-dimension check** — for each of the 13 dimensions, mark one of: `FOUND_ISSUE` / `NO_ISSUE` / `NOT_APPLICABLE`. For each finding, record: severity (P0-P3), evidence (PRD section reference), impact description, fix suggestion
+4. **Summarize** — output: all P0/P1 findings in full detail, P2/P3 summarized, Top 10 improvement recommendations
+
+### Severity Classification
+
+| Level | Criteria |
+|-------|---------|
+| **P0** | Blocks core user task / data security / compliance risk / core scenario missing |
+| **P1** | Main flow degraded, should fix before release / significant UX friction |
+| **P2** | Experience or consistency issue, alternative path exists |
+| **P3** | Optimization suggestion, does not affect current task completion |
+
+### Mode D Report Structure
+
+```markdown
+# PRD 质量审查报告 — {文档标题}
+
+**审查模式**: D（13 维结构化审查） **严重度分级**: P0-P3
+
+## 1. 重大风险项（R1-R8）
+| 风险编号 | 判定 | 说明 |
+|---------|------|------|
+
+## 2. 维度审查摘要
+| 维度 | 判定 | P0 | P1 | P2 | P3 |
+|------|------|----|----|----|----|
+
+## 3. 问题清单（P0/P1 全量）
+### P0 问题
+| 编号 | 维度 | 问题 | 证据（PRD section） | 影响 | 修复建议 |
+
+### P1 问题
+| 编号 | 维度 | 问题 | 证据（PRD section） | 影响 | 修复建议 |
+
+## 4. P2/P3 汇总
+- P2: {count} items — [summary of patterns]
+- P3: {count} items — [summary of patterns]
+
+## 5. Top 10 改进建议
+1. ...
+
+## 6. 综合建议
+- 是否建议阻塞推进：[是/否]
+- 修复后复查重点：[list]
+```
+
+### Key Principles for Mode D
+
+- **Evidence over impression** — every finding cites a specific PRD section
+- **Ask, don't invent** — unstated business rules become questions (`[NEEDS CLARIFICATION]`), never guesses
+- **Dimension D13 is on-demand** — only check when PRD actually contains AI-related features
+- **R1-R8 sweep does not interrupt** — flag critical risks but continue through all dimensions; whether to block is the author's decision

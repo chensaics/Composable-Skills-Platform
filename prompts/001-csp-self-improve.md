@@ -151,3 +151,7 @@ completion_signal:
 | 验证技能 | `[[meta:csp-skill-optimizer]]` |
 | 编译注册表 | `npm run build:all` |
 | 全面验证 | `npm run validate:all` |
+
+---
+
+思考总结上面检测错误的方式，以及思考为什么在开发和测试阶段没有发现相关问题，是不是skill或者prompt有什么缺陷，如何优化他们。

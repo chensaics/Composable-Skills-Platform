@@ -118,7 +118,8 @@
 | 14 | **配置 Fail-Loud（G-20）** | 启动钩子零 bare `except: pass` 吞错 | `grep -rn "except Exception:" | grep -v "raise\|logger"` 人工复核 |
 | 15 | **版本同步（G-23）** | tag / lifecycle-state / AGENTS.md / CHANGELOG 版本一致 | `python3 prompts/scripts/lifecycle_tag_reconcile.py --check` exit 0 |
 | 16 | **索引一致性（G-24）** | 零孤儿 PMS/CMS/TMS 模块 | diff modules/ vs INDEX.md 条目 |
-| 17 | **文档归档（G-25）** | 至多 3 个活跃 spec/task 版本目录 | `ls -d .csp/specs/v*/ | wc -l` ≤ 3 |
+| 17 | **文档归档（G-25）** | 至多 3 个活跃 spec/task 版本目录 | `ls -d .csp/specs/v*/ \| wc -l` ≤ 3 |
+| 18 | **新 API 端点鉴权接入（G-26）** 🔴 | 每个新增的 API 路由文件必须包含鉴权代码；公开端点需显式 `# no-auth` 注释声明 | `git diff --cached --name-only \| grep -E "api/\|routes/\|controllers/" \| while read f; do grep -qE "require_auth\|AuthGuard\|@PreAuthorize\|login_required\|no-auth" "\$f" \|\| echo "BLOCKED: \$f missing auth"; done` 零命中 |
 
 > 7–17 项**适用时必检**，不适用要在 verification-report 写明理由（如"纯后端服务无 UI，跳过 7、8"）。
 > 跳过无理由 = BLOCKED。
@@ -165,6 +166,29 @@
 
 ### 6.3 安全与性能
 - 安全扫描通过、无 CRITICAL 漏洞；性能基准达标（P95/吞吐对照 NFR）。
+
+### 6.2.1 Spec 声明的数据实体代码到位检查
+
+**触发**：S7 Spec 对齐验证阶段
+
+**规则**：8 面 Spec（`.csp/planning/spec-*.md`）中声明的所有数据库实体（entity/table/model）必须在代码中有对应的实现。有声明无实现 → WARNING（不阻塞发布但计入 release notes 风险项）。
+
+**通用检测逻辑**（不限语言/ORM）：
+```bash
+spec_entities=$(grep -h "| [a-z_]* |" .csp/planning/spec-*.md | grep -v "字段\|类型\|约束\|Entity" | awk -F'|' '{gsub(/ /,"",$2); print $2}' | sort -u)
+for entity in $spec_entities; do
+    if ! grep -rq "$entity" src/; then
+        echo "WARNING: Spec declares entity '$entity' but no matching code found"
+    fi
+done
+```
+
+**匹配规则**：Spec 中数据实体表的每一行（排除表头）都应在代码中找到对应的模型/实体/表定义。不匹配的情况：
+- Spec 声明了实体但代码中未实现（功能未完成）
+- 代码中存在 Spec 未声明的实体（Spec 未更新）
+- 实体名称不一致（Spec 用 `user_sessions`，代码用 `sessions`）
+
+**处置**：WARNING 不阻塞发布，但必须计入 release notes 的"已知差异"段，并创建 deferred finding（解除条件：下一版本补齐或更新 Spec）。
 
 ### 6.4 代码审查 10 维度 checklist
 正确性（边界/并发/资源生命周期）/ 类型安全（禁 any、泛型清晰）/ 错误处理（无空 catch、有上下文、区分类型）/ 安全性（无硬编码密钥、输入校验、注入/XSS）/ 性能（N+1、O(n²)、内存泄漏 Disposable）/ 可测试性（配套测试、mock 合理、不依赖外部服务）/ 可读性（命名自解释、复杂逻辑注释）/ 兼容性（旧数据迁移、API 向后兼容）/ 分层（import 合规、无循环依赖）/ Disposable（正确 dispose、调 super.dispose）。
@@ -457,6 +481,30 @@ verify/review 发现需 fix 时按下述闭环，**不 ship、不问人怎么修
 3. CHANGELOG 最新条目 == tag。
 4. VERSION-REGISTRY 最新行 status == prod-verified。
 → 任一不一致 → 标 `misaligned` 报告，不标 prod-verified。
+
+### 7.5.6 Lifecycle-State 与 Git Tag 一致性校验（05/06 入口强制）
+
+**触发**：05 实施阶段入口、06 发布阶段入口、S8 发布前对账
+
+**规则**：`.csp/lifecycle-state.json` 中的 `prod_version`/`latest_release` 字段必须与实际 `git tag` 一致。不一致 → **BLOCKED**，先 reconciliation 再继续。
+
+**检测**：
+```bash
+latest_tag=$(git tag --list 'v*' --sort=-v:refname | head -1)
+ls_version=$(grep -o '"prod_version"[[:space:]]*:[[:space:]]*"[^"]*"' .csp/lifecycle-state.json | cut -d'"' -f4)
+if [ -n "$latest_tag" ] && [ "$latest_tag" != "$ls_version" ]; then
+    echo "BLOCKED: lifecycle-state prod_version ($ls_version) ≠ latest git tag ($latest_tag)"
+    exit 1
+fi
+```
+
+**为什么需要**：防止跨会话/跨机器协作时 lifecycle-state 与 git 现实脱节——上一个机器发布的 tag 不在当前 lifecycle-state 中，导致版本号分配碰撞或门禁漏检。
+
+**Reconciliation 操作**：
+1. 以 `git tag` 为 canonical truth
+2. 更新 `lifecycle-state.json` 的 `prod_version` 和 `latest_release` 字段
+3. 若 tag 与记录差距 >1 个版本 → 检查是否有遗漏的 07 复盘/release notes
+4. Reconciliation 完成后重新跑入口门禁
 
 > **查"线上是哪个版本"**：VERSION-REGISTRY 最新 `prod-verified` 行的 SemVer = 线上版本；`lifecycle-state.prod_version` 是机器可读的线上版本。prod-verified 后**更新 lifecycle-state.prod_version = <verified version>**。`prod_version` ≠ `latest_release`——线上跑的不一定是最新的 tag。
 
