@@ -457,7 +457,7 @@ verify/review 发现需 fix 时按下述闭环，**不 ship、不问人怎么修
 | 07（上一轮复盘） | adopted / fixed findings | `.csp/review/REVIEW-FINDINGS-{prev-m}.json` | 所有 `adopted` findings 的 `adopted_by` 链可追到本轮 PRD→Spec→Task→commit；未闭环 → 标 `degraded` 报缺口。`fixed` findings 须核验 `fixed_in` commit 存在 + 当前代码无该违规；代码仍违规 → 降级 `stale` 重开；代码已修但 finding 仍 `open` → 补标 `fixed`+`fixed_in`（防"修了仍显示待修"） |
 | **ROADMAP 同步** | released | `docs/strategy/ROADMAP.md` 版本-主题表 | 本版本行 status==`released`（planned→released）+ `实际交付` 字段已回填（git log+CHANGELOG）；未同步 → 视为对账缺口，发版前补 |
 | **版本注册表** | prod-verified | `.csp/ship/VERSION-REGISTRY.md` | 最新行 status==prod-verified + 五方对齐（tag/package.json/VERSION/prod health/CHANGELOG）；不对齐 → 标 misaligned |
-| 05 | status=in_progress | 本阶段产物 | S6 门控六项全过 + S7 无 CRITICAL + 回滚就绪 + 监控就绪 |
+| 05 | status=in_progress | 本阶段产物 | S6 门控全项通过 + S7 无 CRITICAL + 回滚就绪 + 监控就绪 |
 
 **对账动作**：
 1. 逐阶段核对上表；发现"声称 done 但细粒度未达" → 把该阶段 status 改 `blocked`/`stale`，列缺口，停归档回上游修复。
@@ -653,4 +653,4 @@ verify/review 发现需 fix 时按下述闭环，**不 ship、不问人怎么修
 - 归档操作给出可直接执行的 `mv`/`cp` 命令模板。
 - 指标看板用绿/黄/红阈值表。
 - 不确定处标 `[TBD]`，绝不臆造覆盖率/指标。
-- 每阶段末附"就绪度"自检：门控六项全过、AC 全演示、回滚就绪、监控就绪、归档清单完整、追溯闭环、lifecycle-state 对账通过（reconciled=true）。
+- 每阶段末附"就绪度"自检：门控全部通过、AC 全演示、回滚就绪、监控就绪、归档清单完整、追溯闭环、lifecycle-state 对账通过（reconciled=true）。

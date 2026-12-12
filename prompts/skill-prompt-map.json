@@ -110,7 +110,7 @@
     {
       "prompt_file": "product-critic-review.md",
       "prompt_stage": "independent",
-      "prompt_title": "Product Director Critical Review (7 Lenses)",
+      "prompt_title": "Product Director Critical Review (10 Lenses including strategic H-J)",
       "skill_references": [
         {"skill_name": "csp-roadmap-update", "skill_directory": "packages/csp-code/csp-workflow/skills/csp-roadmap-update/", "reference_type": "tool_call"}
       ]

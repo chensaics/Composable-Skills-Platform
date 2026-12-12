@@ -119,7 +119,7 @@
 | 15 | **版本同步（G-23）** | tag / lifecycle-state / AGENTS.md / CHANGELOG 版本一致 | `python3 prompts/scripts/lifecycle_tag_reconcile.py --check` exit 0 |
 | 16 | **索引一致性（G-24）** | 零孤儿 PMS/CMS/TMS 模块 | diff modules/ vs INDEX.md 条目 |
 | 17 | **文档归档（G-25）** | 至多 3 个活跃 spec/task 版本目录 | `ls -d .csp/specs/v*/ \| wc -l` ≤ 3 |
-| 18 | **新 API 端点鉴权接入（G-26）** 🔴 | 每个新增的 API 路由文件必须包含鉴权代码；公开端点需显式 `# no-auth` 注释声明 | `git diff --cached --name-only \| grep -E "api/\|routes/\|controllers/" \| while read f; do grep -qE "require_auth\|AuthGuard\|@PreAuthorize\|login_required\|no-auth" "\$f" \|\| echo "BLOCKED: \$f missing auth"; done` 零命中 |
+| 18 | **新 API 端点鉴权接入（G-27）** 🔴 | 每个新增的 API 路由文件必须包含鉴权代码；公开端点需显式 `# no-auth` 注释声明 | `git diff --cached --name-only \| grep -E "api/\|routes/\|controllers/" \| while read f; do grep -qE "require_auth\|AuthGuard\|@PreAuthorize\|login_required\|no-auth" "\$f" \|\| echo "BLOCKED: \$f missing auth"; done` 零命中 |
 
 > 7–17 项**适用时必检**，不适用要在 verification-report 写明理由（如"纯后端服务无 UI，跳过 7、8"）。
 > 跳过无理由 = BLOCKED。
@@ -524,7 +524,7 @@ fi
 | 07（上一轮复盘） | adopted / fixed findings | `.csp/review/REVIEW-FINDINGS-{prev-m}.json` | 所有 `adopted` findings 的 `adopted_by` 链可追到本轮 PRD→Spec→Task→commit；未闭环 → 标 `degraded` 报缺口。`fixed` findings 须核验 `fixed_in` commit 存在 + 当前代码无该违规；代码仍违规 → 降级 `stale` 重开；代码已修但 finding 仍 `open` → 补标 `fixed`+`fixed_in`（防"修了仍显示待修"） |
 | **ROADMAP 同步** | released | `docs/strategy/ROADMAP.md` 版本-主题表 | 本版本行 status==`released`（planned→released）+ `实际交付` 字段已回填（git log+CHANGELOG）；未同步 → 视为对账缺口，发版前补 |
 | **版本注册表** | prod-verified | `.csp/ship/VERSION-REGISTRY.md` | 最新行 status==prod-verified + 五方对齐（tag/package.json/VERSION/prod health/CHANGELOG）；不对齐 → 标 misaligned |
-| 05 | status=in_progress | 本阶段产物 | S6 门控六项全过 + S7 无 CRITICAL + 回滚就绪 + 监控就绪 |
+| 05 | status=in_progress | 本阶段产物 | S6 门控全项通过 + S7 无 CRITICAL + 回滚就绪 + 监控就绪 |
 
 **对账动作**：
 1. 逐阶段核对上表；发现"声称 done 但细粒度未达" → 把该阶段 status 改 `blocked`/`stale`，列缺口，停归档回上游修复。
@@ -720,4 +720,4 @@ fi
 - 归档操作给出可直接执行的 `mv`/`cp` 命令模板。
 - 指标看板用绿/黄/红阈值表。
 - 不确定处标 `[TBD]`，绝不臆造覆盖率/指标。
-- 每阶段末附"就绪度"自检：门控六项全过、AC 全演示、回滚就绪、监控就绪、归档清单完整、追溯闭环、lifecycle-state 对账通过（reconciled=true）。
+- 每阶段末附"就绪度"自检：门控全部通过、AC 全演示、回滚就绪、监控就绪、归档清单完整、追溯闭环、lifecycle-state 对账通过（reconciled=true）。

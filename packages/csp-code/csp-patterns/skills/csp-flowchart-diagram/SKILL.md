@@ -1,6 +1,6 @@
 ---
 name: csp-flowchart-diagram
-description: 生成业务流程图、泳道图、矩阵泳道图和可编辑 draw.io 文件，支持三格式交付（.drawio + SVG HTML + PNG）。CS<span class=""></span>P 已有 csp-drawio 负责基础 draw.io，csp-tech-diagram 负责技术架构图——本 skill 专做业务流程图。
+description: 生成业务流程图、泳道图、矩阵泳道图和可编辑 draw.io 文件，支持三格式交付（.drawio + SVG HTML + PNG）。CSP 已有 csp-drawio 负责基础 draw.io，csp-tech-diagram 负责技术架构图——本 skill 专做业务流程图。
 version: 1.0.0
 layer: 3
 category: design
